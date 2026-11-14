@@ -1,0 +1,45 @@
+name: CLAUDE.md accuracy
+
+# Servo, sensor, firmware, control-loop and simulation code is where the
+# Laika ground-truth section of CLAUDE.md can silently go stale. When a pull
+# request touches those paths, it must either change CLAUDE.md or tick the
+# "CLAUDE.md still accurate" box in the PR description (.github/PULL_REQUEST_TEMPLATE.md).
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+jobs:
+  claude-md:
+    name: CLAUDE.md still accurate?
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check hardware-facing changes
+        env:
+          # Passed through the environment, never interpolated into the script.
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          changed=$(git diff --name-only "$BASE_SHA" "$HEAD_SHA")
+          watched='^(dog/app/(arbiter|bittle_controller|robot_schema|senses|ranger|ears|eyes|satellite|mount|navigator|gait_learner|leash|power|power_saver|poll_policy|sensor_log|occupancy|map_builder|path_planner|fruitfly_drive|action_executor|choreography|mock_world)\.py|dog/(gait|reconstruction|fruitfly)/|satellite/|opencat-esp32/|sim/|orchestrator/src/main/java/.*/(ServoJoint|ServoMoveRequest|ServoMoveResult|ServoState)\.java|orchestrator/docs/robot/)'
+          hits=$(printf '%s\n' "$changed" | grep -E "$watched" || true)
+          if [ -z "$hits" ]; then
+            echo "No servo, sensor, control or simulation files changed."
+            exit 0
+          fi
+          echo "Hardware-facing files changed:"; printf '%s\n' "$hits"
+          if printf '%s\n' "$changed" | grep -qx 'CLAUDE.md'; then
+            echo "CLAUDE.md is part of this change."
+            exit 0
+          fi
+          if printf '%s\n' "$PR_BODY" | grep -qiE '^- \[x\] \*\*(CLAUDE\.md still accurate|CLAUDE\.md updated in this PR)'; then
+            echo "PR description confirms CLAUDE.md is still accurate."
+            exit 0
+          fi
+          echo "::error::This PR touches servo/sensor/control/simulation code. Either update CLAUDE.md (Laika ground truth) in the same change, or tick 'CLAUDE.md still accurate' in the PR description."
+          exit 1
