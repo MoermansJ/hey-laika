@@ -15,6 +15,9 @@
  *  hlConversationCard  "Hey Laika" turns: live state, the last turn, typed input,
  *                  the prompt template and the tool menu (option full)
  *  hlPowerCard     the battery saver: tier, reasons, overrides, thresholds
+ *  hlPolicyCard    the trained walking policy: a "Walk" toggle that lets it drive Laika through
+ *                  the arbiter, a knee-direction check, and the observe-only view (what goes into
+ *                  it, what comes out, a log of every step, a 3D model of the commanded pose).
  */
 "use strict";
 
@@ -238,9 +241,6 @@ function hlSpeakerCard(host, base, { title = "Speaker", say = true, intervalMs =
 // their raw cause.type, same as before this map existed.
 const CAUSE_TYPE_LABEL = {
   "fruitfly": "Fruitfly",
-  "nav.target": "Roaming",
-  "nav.sweep": "Roaming",
-  "nav.override": "Roaming",
   "mode": "Mode switch",
   "voice": "Voice",
 };
@@ -807,4 +807,279 @@ function hlPowerCard(host, base, { title = "Battery saver", intervalMs = 5000 } 
   };
   const poller = hlPoll(refresh, intervalMs);
   return { refresh, stop: poller.stop };
+}
+
+// ------------------------------------------------------------ walking policy
+
+function hlPolicyCard(host, base, { title = "Walking policy", intervalMs = 400, logMax = 60 } = {}) {
+  const H3 = `style="margin:0 0 0.3rem;font-size:0.78rem;color:var(--ink-2);text-transform:uppercase"`;
+  const sliders = [["rollDeg", "roll", -45, 45, 0.5], ["pitchDeg", "pitch", -45, 45, 0.5], ["yawDeg", "yaw", -180, 180, 1]]
+      .map(([key, label, lo, hi, step]) =>
+          `<label class="small">${label} <input type="range" data-key="${key}" min="${lo}" max="${hi}" step="${step}" value="0">` +
+          `<span class="mono pc-val-${key}" style="min-width:4.5em">0°</span></label>`).join("");
+  host.innerHTML =
+      `<h2>${esc(title)} <span class="chip pc-chip">…</span>` +
+      ` <span class="chip warn pc-mode" title="Observe mode: the adapter runs the policy and records its answer, nothing reaches the servos.">observe only: not sent to Laika</span>` +
+      ` <span class="note pc-run"></span></h2>` +
+      `<div class="pc-drive" style="border:1px solid var(--ring);border-radius:8px;padding:0.6rem 0.7rem;margin-bottom:0.8rem">` +
+      `<div class="row"><button class="pc-walk primary" title="Stand her up, switch the gyro balancing off and walk with the policy's targets">Walk with policy</button>` +
+      `<label class="small">stop after <input class="pc-max" type="number" min="1" max="600" step="1" value="60" style="width:4.5em"> s</label>` +
+      `<button class="pc-kneecheck" title="Stand, raise both front knees 15 degrees, read the pitch, put them back. Floor only, not the harness.">Check knee direction</button>` +
+      `<span class="chip pc-drive-chip">…</span></div>` +
+      `<div class="hint pc-drive-status" style="margin:0.35rem 0 0"></div>` +
+      `<div class="hint" style="margin:0.25rem 0 0">Puts her on the floor in a stand, switches the firmware's gyro balancing off (the policy was trained without it), ` +
+      `then sends 8 leg targets 10 times a second through the arbiter. Off, the time limit, a tip-over (then she lies down), a lost tilt sensor, ` +
+      `or a failed move end it: she stands again and balancing comes back. Keep about a metre clear ahead and a hand ready. ` +
+      `She has not walked on this policy before: the simulation's walk (0.06 m/s) is not a promise about the real floor.</div></div>` +
+      `<div class="row"><button class="pc-toggle primary" title="Observe only: run the policy and show what it would do, sending nothing">Observe: turn on</button>` +
+      `<label class="small">input <select class="pc-source">` +
+      `<option value="live">Live IMU (read-only)</option><option value="manual">Manual sliders</option></select></label>` +
+      `<button class="pc-reset" title="Clear the action history, the rhythm clock, the heading goal and the log">New episode</button>` +
+      `<span class="hint pc-stats" style="margin:0"></span></div>` +
+      `<div class="pc-manual row" style="display:none;margin-top:0.5rem">${sliders}` +
+      `<span class="hint" style="margin:0">as the sensor reports them: pitch + = nose down, roll − = right side down, yaw + = turned left</span></div>` +
+      `<h3 style="margin:0.7rem 0 0.3rem;font-size:0.78rem;color:var(--ink-2);text-transform:uppercase">Model<span class="pc-model-note muted" style="text-transform:none"></span></h3>` +
+      `<div class="pc-model"></div>` +
+      `<div class="row" style="margin-top:0.4rem"><label class="small">knee direction <select class="pc-knee">` +
+      `<option value="sim">as in the simulation (where it was trained)</option>` +
+      `<option value="viewer">as this viewer draws Laika's real poses</option></select></label></div>` +
+      `<div class="hint pc-model-hint">Drawn from the leg targets the policy commands (not measured positions), played back at ` +
+      `the policy's own rate. The floor is a treadmill: a foot that is down (bright) does not slide, so the body is taken to move ` +
+      `opposite to it, using this viewer's approximate leg geometry. That makes the speed an estimate of what the commanded poses ` +
+      `would do on a firm floor, not a measurement and not the simulator's result. Body tilt follows the input's roll and pitch. ` +
+      `Which way a positive knee angle moves her lower leg is still open: the simulation and this viewer disagree, and the walk only ` +
+      `goes somewhere in the simulation's reading. Drag to orbit, scroll to zoom, double-click to reset the view.</div>` +
+      `<div class="grid-main" style="margin-top:0.7rem;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">` +
+      `<div><h3 ${H3}>Goes in <span class="pc-seq muted"></span></h3>` +
+      `<div class="pc-in mono" style="font-size:0.78rem"><span class="empty">off</span></div></div>` +
+      `<div><h3 ${H3}>Comes out</h3>` +
+      `<div class="pc-out mono" style="font-size:0.78rem"><span class="empty">off</span></div></div></div>` +
+      `<h3 ${H3}>Log</h3>` +
+      `<pre class="pc-log mono" style="height:11rem;overflow:auto;margin:0;font-size:0.72rem;border:1px solid var(--ring);padding:0.4rem;border-radius:6px"></pre>` +
+      `<div class="hint pc-hint">Leg targets are in the simulation's mirrored leg frame (right-side angles sign-flipped), in whole degrees, ` +
+      `after the 18° per-step limit the real command link needs and the leg envelope (hips −5..75°, knees −10..45°). Driving sends them as ` +
+      `LF 8/12, RF 9/13, RB 10/14, LB 11/15 (hip/knee). Which way a positive knee angle moves her lower leg is measured by "Check knee ` +
+      `direction", not assumed.</div>`;
+  const q = (sel) => host.querySelector(sel);
+  const f2 = (v, d = 2) => (v >= 0 ? "+" : "") + Number(v).toFixed(d);
+  let since = 0;
+  let enabled = false;
+  let manualTimer = null;
+
+  // The 3D model: a policy frame -> the pose the viewer draws. Leg frame -> firmware indices is the
+  // obvious one (LF = front-left hip 8 / knee 12, ...); the knee direction is open question 13.
+  const MODEL_JOINTS = { LF_shoulder: 8, RF_shoulder: 9, RB_shoulder: 10, LB_shoulder: 11,
+                         LF_knee: 12, RF_knee: 13, RB_knee: 14, LB_knee: 15 };
+  const STAND = { joints: [{ index: 0, angle: 0 }, ...Object.values(MODEL_JOINTS).map((index) => ({ index, angle: 30 }))],
+                  orientation: { pitch: 0, roll: 0, yaw: 0 } };
+  const view = hlPostureView(q(".pc-model"), {
+    colors: { grid: "var(--grid)", body: "var(--baseline)", leg: "var(--ink)", head: "var(--warn)", centre: "var(--ink-2)" },
+  });
+  view.show(STAND);
+  const playback = [];
+  const recent = [];                     // forward travel per step (mm), for the speed readout
+  let playTimer = null;
+  let stepMs = 100;
+  // The simulation and this viewer disagree on which way a positive knee angle moves the paw (open question 13):
+  // in the simulation it moves toward the tail, in the viewer toward the head. "sim" mirrors the knee about the
+  // standing angle so the viewer draws what the policy was trained to do; the stand itself does not change.
+  const STAND_KNEE_DEG = 30;
+  function poseOf(fr) {
+    const s = fr.sensor || {};
+    const flip = q(".pc-knee").value === "sim";
+    const angle = (name) => {
+      const a = fr.legTargetDeg[name];
+      return flip && name.endsWith("_knee") ? 2 * STAND_KNEE_DEG - a : a;
+    };
+    return { joints: [{ index: 0, angle: 0 }, ...Object.entries(MODEL_JOINTS).map(([name, index]) => ({ index, angle: angle(name) }))],
+             orientation: { pitch: s.pitchDeg || 0, roll: s.rollDeg || 0, yaw: s.yawDeg || 0 } };
+  }
+  function pump() {
+    playTimer = null;
+    if (!playback.length) return;
+    const { pose, seq } = playback.shift();
+    const moved = view.show(pose, stepMs, { track: true });
+    if (moved) { recent.push(moved.dy); if (recent.length > 20) recent.shift(); }
+    const v = recent.length ? recent.reduce((a, b) => a + b, 0) / recent.length / (stepMs / 1000) / 1000 : 0;   // m/s over the last 2 s
+    q(".pc-model-note").textContent = `commanded pose, step #${seq} · est. ${v >= 0 ? "+" : ""}${v.toFixed(3)} m/s forward`;
+    playTimer = setTimeout(pump, playback.length > 8 ? stepMs / 2 : stepMs);   // catch up after a stall
+  }
+  function enqueue(frames) {
+    frames.forEach((fr) => { if (fr.inputs && fr.legTargetDeg) playback.push({ pose: poseOf(fr), seq: fr.seq }); });
+    if (playback.length > 30) playback.splice(0, playback.length - 30);
+    if (!playTimer && playback.length) pump();
+  }
+  function resetModel() {
+    playback.length = 0;
+    clearTimeout(playTimer); playTimer = null;
+    recent.length = 0;
+    view.resetGround();
+    view.show(STAND);
+    q(".pc-model-note").textContent = "";
+  }
+
+  function inputHtml(fr) {
+    if (!fr) return `<span class="empty">waiting for the first reading…</span>`;
+    if (!fr.inputs) return `<span class="empty">no sensor reading yet (${esc(fr.source)})</span>`;
+    const i = fr.inputs, s = fr.sensor || {};
+    const prev = [1, 2, 3].map((n) => {
+      const row = Object.keys(i).filter((name) => name.startsWith(`prev${n}_`)).map((name) => f2(i[name], 2));
+      return `<tr><td>prev ${n}</td><td>${row.join(" ")}</td></tr>`;
+    }).join("");
+    return `<table><tbody>` +
+        `<tr><td>sensor read</td><td>roll ${f2(s.rollDeg, 1)}° pitch ${f2(s.pitchDeg, 1)}° yaw ${f2(s.yawDeg, 1)}°${fr.read ? "" : " (missed, held)"}</td></tr>` +
+        `<tr><td>roll, pitch rad</td><td>${f2(i.roll, 4)} ${f2(i.pitch, 4)}</td></tr>` +
+        `<tr><td>rates rad/s</td><td>${f2(i.roll_rate, 3)} ${f2(i.pitch_rate, 3)} ${f2(i.yaw_rate, 3)}</td></tr>` +
+        `<tr><td>heading error</td><td>${f2(i.heading_error, 4)} rad</td></tr>` +
+        `<tr><td>clock sin, cos</td><td>${f2(i.clock_sin, 3)} ${f2(i.clock_cos, 3)}</td></tr>` +
+        prev + `</tbody></table>`;
+  }
+
+  function outputHtml(fr, joints) {
+    if (!fr || !fr.action) return `<span class="empty">no output yet</span>`;
+    const rows = (joints || []).map((name, k) => {
+      const a = fr.action[k], w = Math.round(Math.abs(a) * 50);
+      const bar = `<span style="display:inline-block;width:100px;height:0.55rem;position:relative;vertical-align:middle;background:rgba(127,127,127,0.18)">` +
+          `<span style="position:absolute;top:0;bottom:0;left:${a >= 0 ? 50 : 50 - w}px;width:${w}px;background:var(--ink-2)"></span></span>`;
+      return `<tr><td>${esc(name)}</td><td class="num">${f2(a, 3)}</td><td>${bar}</td>` +
+          `<td class="num">${fr.legTargetDeg[name]}°${fr.stepLimited[k] ? ' <span class="muted" title="held back by the per-step limit">·lim</span>' : ""}</td></tr>`;
+    }).join("");
+    return `<table><thead><tr><th>joint</th><th class="num">action</th><th></th><th class="num">target</th></tr></thead><tbody>${rows}</tbody></table>`;
+  }
+
+  function logLine(fr) {
+    const t = new Date(fr.at * 1000).toLocaleTimeString([], { hour12: false });
+    if (!fr.inputs) return `#${fr.seq} ${t} ${fr.source}  no sensor reading`;
+    const i = fr.inputs;
+    return `#${fr.seq} ${t} ${fr.source.padEnd(6)} IN  roll ${f2(i.roll, 3)} pitch ${f2(i.pitch, 3)} ` +
+        `rates ${f2(i.roll_rate, 2)} ${f2(i.pitch_rate, 2)} ${f2(i.yaw_rate, 2)} hdg ${f2(i.heading_error, 3)} ` +
+        `clk ${f2(i.clock_sin, 2)},${f2(i.clock_cos, 2)}${fr.read ? "" : " (held)"}  ` +
+        `OUT [${fr.action.map((v) => f2(v, 2)).join(" ")}]  deg [${Object.values(fr.legTargetDeg).join(" ")}]`;
+  }
+
+  function showManual(m) {
+    host.querySelectorAll(".pc-manual input").forEach((el) => {
+      if (document.activeElement !== el) el.value = m[el.dataset.key];
+      q(`.pc-val-${el.dataset.key}`).textContent = `${Number(el.value).toFixed(el.dataset.key === "yawDeg" ? 0 : 1)}°`;
+    });
+  }
+
+  // ---- driving Laika: the Walk toggle, its status and the knee check
+  const PHASES = { starting: "starting", standing: "standing up", walking: "walking", stopping: "stopping",
+                   knee_check: "checking knees" };
+  let driving = false;
+  function showDrive(d) {
+    driving = !!d.active;
+    const walking = driving && d.phase !== "knee_check";
+    const chip = q(".pc-drive-chip"), walk = q(".pc-walk"), mode = q(".pc-mode");
+    chip.textContent = driving ? (PHASES[d.phase] || d.phase) + (d.phase === "walking" ? ` ${d.elapsedS}s / ${d.maxDurationS}s` : "") : "idle";
+    chip.className = "chip pc-drive-chip " + (walking ? "on" : driving ? "warn" : "");
+    mode.textContent = walking ? "DRIVING LAIKA: output is sent to her servos" : "observe only: not sent to Laika";
+    mode.className = "chip pc-mode " + (walking ? "bad" : "warn");
+    walk.textContent = walking ? "Stop walking" : "Walk with policy";
+    walk.classList.toggle("danger", walking);
+    walk.classList.toggle("primary", !walking);
+    walk.disabled = driving && !walking;
+    q(".pc-kneecheck").disabled = driving;
+    q(".pc-max").disabled = driving;
+    // while she is driven, the observe-only controls would fight the walk
+    ["pc-toggle", "pc-source", "pc-reset"].forEach((c) => { q("." + c).disabled = driving; });
+    host.querySelectorAll(".pc-manual input").forEach((el) => { el.disabled = driving; });
+    const k = d.kneeCheck, bits = [];
+    if (!k) bits.push("knee direction: not checked");
+    else if (k.verdict === "unreadable") bits.push("knee check: tilt unreadable");
+    else bits.push(`knee check: ${k.verdict} (pitch ${f2(k.deltaPitchDeg, 1)}° for +${k.raisedByDeg}° knees, the simulation expects ${f2(k.expectedDeltaDeg, 1)}°)`);
+    if (d.gyroBalanceOff) bits.push("firmware gyro balancing is OFF");
+    if (d.lastStop && !driving) bits.push(`last walk ended: ${d.lastStop.reason}`);
+    q(".pc-drive-status").textContent = bits.join(" · ");
+    q(".pc-drive-status").style.color = k && k.verdict === "reversed" ? "var(--danger)" : "";
+  }
+  q(".pc-walk").onclick = async () => {
+    if (driving) {
+      try { await hlJsonPost(base, "/policy/drive", { enabled: false }); } catch (err) { hlToast(err.message, true); }
+      refresh();
+      return;
+    }
+    const secs = Math.max(1, Math.min(600, Number(q(".pc-max").value) || 60));
+    if (!confirm(`Laika will stand up and WALK with the trained policy for up to ${secs} s.\n\n` +
+        `- On the floor, about a metre clear ahead, not in the harness\n- Battery pack on\n- Be ready to press Stop walking\n\nGo?`)) return;
+    try { await hlJsonPost(base, "/policy/drive", { enabled: true, maxDurationS: secs }); }
+    catch (err) { hlToast(err.message, true); }
+    refresh();
+  };
+  q(".pc-kneecheck").onclick = async () => {
+    if (!confirm("Laika will stand up and lift both front knees 15 degrees for a moment, then put them back. On the floor, not in the harness. Go?")) return;
+    try { await hlJsonPost(base, "/policy/knee-check", {}); } catch (err) { hlToast(err.message, true); }
+    refresh();
+  };
+
+  async function refresh() {
+    const chip = q(".pc-chip");
+    try {
+      const st = await hlApi(base, `/policy?since=${since}&limit=50`);
+      enabled = st.enabled;
+      if (st.lastSeq < since) { since = 0; q(".pc-log").textContent = ""; resetModel(); }   // the adapter restarted or reset
+      if (st.controlHz) stepMs = 1000 / st.controlHz;
+      q(".pc-run").textContent = st.run ? `${st.run} · ${st.controlHz} Hz` : "";
+      q(".pc-run").title = st.label || "";
+      if (!st.available) {
+        chip.textContent = "no policy exported"; chip.className = "chip pc-chip bad"; chip.title = st.unavailable || "";
+        host.querySelectorAll("button, select, input").forEach((el) => { el.disabled = true; });
+        return;
+      }
+      chip.textContent = st.enabled ? "running" : "off";
+      chip.className = "chip pc-chip " + (st.enabled ? "on" : "");
+      const toggle = q(".pc-toggle");
+      toggle.textContent = st.enabled ? "Observe: turn off" : "Observe: turn on";
+      toggle.classList.toggle("danger", st.enabled);
+      toggle.classList.toggle("primary", !st.enabled);
+      host.querySelectorAll("button, select, input").forEach((el) => { el.disabled = false; });
+      showDrive(st.drive || {});
+      if (document.activeElement !== q(".pc-source")) q(".pc-source").value = st.source;
+      q(".pc-manual").style.display = st.source === "manual" ? "" : "none";
+      showManual(st.manual);
+      q(".pc-stats").textContent = `${st.ticks} steps · ${st.missedReads} missed reads`;
+      if (st.frames.length) {
+        const last = st.frames[st.frames.length - 1];
+        since = last.seq;
+        q(".pc-seq").textContent = `#${last.seq}`;
+        q(".pc-in").innerHTML = inputHtml(last);
+        q(".pc-out").innerHTML = outputHtml(last, st.joints);
+        const log = q(".pc-log");
+        const atBottom = log.scrollTop + log.clientHeight >= log.scrollHeight - 8;
+        const lines = log.textContent ? log.textContent.split("\n") : [];
+        st.frames.forEach((fr) => { lines.push(logLine(fr)); console.debug("[policy]", fr); });
+        log.textContent = lines.slice(-logMax).join("\n");
+        if (atBottom) log.scrollTop = log.scrollHeight;
+        enqueue(st.frames);
+      }
+    } catch (err) {
+      chip.textContent = "policy unavailable"; chip.className = "chip pc-chip bad"; chip.title = err.message;
+    }
+  }
+
+  async function post(body, path = "") {
+    try { await hlJsonPost(base, `/policy${path}`, body); } catch (err) { hlToast(err.message, true); }
+    refresh();
+  }
+
+  q(".pc-toggle").onclick = () => post({ enabled: !enabled });
+  q(".pc-source").onchange = (e) => post({ source: e.target.value });
+  q(".pc-knee").onchange = resetModel;
+  q(".pc-reset").onclick = () => { since = 0; q(".pc-log").textContent = ""; resetModel(); post({}, "/reset"); };
+  const pendingManual = {};              // slider moves waiting to go out together, so two sliders never cancel each other
+  host.querySelectorAll(".pc-manual input").forEach((el) => {
+    el.oninput = () => {
+      q(`.pc-val-${el.dataset.key}`).textContent = `${Number(el.value).toFixed(el.dataset.key === "yawDeg" ? 0 : 1)}°`;
+      pendingManual[el.dataset.key] = Number(el.value);
+      clearTimeout(manualTimer);
+      manualTimer = setTimeout(() => {
+        const manual = { ...pendingManual };
+        Object.keys(pendingManual).forEach((k) => delete pendingManual[k]);
+        post({ manual });
+      }, 120);
+    };
+  });
+  const poller = hlPoll(refresh, intervalMs);
+  return { refresh, stop: () => { clearTimeout(manualTimer); clearTimeout(playTimer); view.stop(); poller.stop(); } };
 }

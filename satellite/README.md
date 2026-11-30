@@ -10,11 +10,24 @@ over its own WiFi. The dog's firmware is untouched (design:
 | PDM microphone, 16 kHz mono int16 | UDP to the adapter host, port 5005, 20 ms packets with a 4-byte sequence prefix | `dog/app/ears.py` → whisper → `voice.phrase` events |
 | OV2640 camera, QVGA JPEG | HTTP on the XIAO, port 80: `/snap` (one frame), `/stream` (MJPEG), `/` (status JSON) | `dog/app/eyes.py` polls `/snap` → YOLOv8n (onnxruntime) → `vision.person` / `vision.clear` events |
 | Grove Chainable RGB LED (P9813), the mood light | HTTP `/led?r=&g=&b=&effect=off\|solid\|pulse\|blink&periodMs=&brightness=` (GET or POST); no query = read back | `dog/app/mood.py` maps framework events to colours; the Eyes tab pins moods by hand |
+| WiFi, two slots (Preferences/NVS, survives a reflash) | HTTP `/wifi?slot=1\|2&ssid=&password=` (GET or POST); no query = read both slots back | `dog/app/satellite.py` (`wifi()`/`set_wifi()`) → adapter `/api/robots/<id>/satellite/wifi` → the console's WiFi widget in the topnav |
+
+Boot tries slot 1, then falls back to slot 2 if it fails to join within 20 s.
+Store the next network into whichever slot isn't currently in use, reboot,
+no reflash — the same two-slot trick as the BiBoard's `XW1`/`XW2`.
+
+**The adapter's `SATELLITE_HOST` only needs to be right once.** `dog/app/ears.py`
+reads the satellite's current IP off the source address of its UDP mic
+packets (every 20 ms whenever the mic is streaming) and keeps the shared
+`SatelliteClient.host` current from that — so after the satellite switches
+networks and comes up on a new IP, the adapter notices within a packet or
+two with no `.env` edit or adapter restart. `eyes.py`/`mood.py` see the same
+update since they share the one `SatelliteClient` instance.
 
 ## Build and flash
 
 ```
-cp xiao_sense/secrets.h.example xiao_sense/secrets.h   # fill in SSID, password, adapter host
+cp xiao_sense/secrets.h.example xiao_sense/secrets.h   # seeds slot 1 on first boot only; fill in SSID, password, adapter host
 arduino-cli compile --fqbn esp32:esp32:XIAO_ESP32S3 --board-options "PSRAM=opi,PartitionScheme=default_8MB" satellite/xiao_sense
 arduino-cli upload  --fqbn esp32:esp32:XIAO_ESP32S3 --port COMx satellite/xiao_sense
 ```

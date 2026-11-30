@@ -20,6 +20,7 @@
 
 #include <WiFi.h>
 #include <WiFiUdp.h>
+#include <Preferences.h>
 #include <driver/i2s.h>
 #include <math.h>
 #include "esp_camera.h"
@@ -71,6 +72,7 @@ static bool      micMuted = false;   // runtime mute: I2S/PDM keep running, only
 static uint32_t  lastStatusAt = 0;
 static uint8_t   packet[4 + SAMPLES_PER_PKT * 2];
 static httpd_handle_t server = NULL;
+static Preferences wifiPrefs;   // "wifi" namespace: ssid1/pass1, ssid2/pass2 — swap networks without reflashing
 
 enum LedEffect { LED_OFF = 0, LED_SOLID, LED_PULSE, LED_BLINK };
 static const char *LED_EFFECT_NAMES[] = { "off", "solid", "pulse", "blink" };
@@ -166,21 +168,46 @@ static int ledJson(char *out, size_t size) {
 }
 
 // ---- WiFi ---------------------------------------------------------------------
-static void connectWifi() {
-  WiFi.mode(WIFI_STA);
-  WiFi.setSleep(false);                 // steady audio cadence beats power saving
-  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
-  Serial.printf("WiFi: joining %s", WIFI_SSID);
+// Both slots live in Preferences (NVS), seeded from secrets.h on first boot.
+// Set either at runtime over /wifi — see wifiHandler — no reflash needed to
+// swap networks (e.g. home router <-> phone hotspot).
+static void loadWifiCreds(String &ssid1, String &pass1, String &ssid2, String &pass2) {
+  wifiPrefs.begin("wifi", true);
+  ssid1 = wifiPrefs.getString("ssid1", WIFI_SSID);
+  pass1 = wifiPrefs.getString("pass1", WIFI_PASSWORD);
+  ssid2 = wifiPrefs.getString("ssid2", "");
+  pass2 = wifiPrefs.getString("pass2", "");
+  wifiPrefs.end();
+}
+
+static bool joinWifi(const String &ssid, const String &pass, uint32_t timeoutMs) {
+  if (ssid.length() == 0) return false;
+  WiFi.begin(ssid.c_str(), pass.c_str());
+  Serial.printf("WiFi: joining %s", ssid.c_str());
   setLed(0, 40, 255, LED_BLINK, 600, 255);   // blue blink = joining WiFi
   uint32_t started = millis();
   uint32_t lastDot = 0;
-  while (WiFi.status() != WL_CONNECTED && millis() - started < 20000) {
+  while (WiFi.status() != WL_CONNECTED && millis() - started < timeoutMs) {
     pumpLed();
     delay(20);
     if (millis() - lastDot > 250) { lastDot = millis(); Serial.print('.'); }
   }
   Serial.println();
-  if (WiFi.status() == WL_CONNECTED) {
+  return WiFi.status() == WL_CONNECTED;
+}
+
+static void connectWifi() {
+  WiFi.mode(WIFI_STA);
+  WiFi.setSleep(false);                 // steady audio cadence beats power saving
+  String ssid1, pass1, ssid2, pass2;
+  loadWifiCreds(ssid1, pass1, ssid2, pass2);
+  bool ok = joinWifi(ssid1, pass1, 20000);
+  if (!ok && ssid2.length() > 0) {
+    Serial.println("WiFi: slot 1 failed, trying slot 2");
+    WiFi.disconnect();
+    ok = joinWifi(ssid2, pass2, 20000);
+  }
+  if (ok) {
     Serial.printf("WiFi: %s  rssi %d dBm\n", WiFi.localIP().toString().c_str(), WiFi.RSSI());
     setLed(0, 0, 0, LED_OFF, 1500, 255);      // the adapter's mood.py takes over
   } else {
@@ -322,6 +349,59 @@ static int queryInt(const char *query, const char *key, int fallback, int lo, in
   return parsed < lo ? lo : (parsed > hi ? hi : parsed);
 }
 
+// In-place %XX / '+' decode, for SSIDs and passwords with spaces or symbols.
+static void urlDecode(char *s) {
+  char *src = s, *dst = s;
+  while (*src) {
+    if (*src == '%' && isxdigit((unsigned char)src[1]) && isxdigit((unsigned char)src[2])) {
+      char hex[3] = { src[1], src[2], 0 };
+      *dst++ = (char)strtol(hex, NULL, 16);
+      src += 3;
+    } else if (*src == '+') {
+      *dst++ = ' ';
+      src++;
+    } else {
+      *dst++ = *src++;
+    }
+  }
+  *dst = '\0';
+}
+
+// GET/POST /wifi?slot=1|2&ssid=...&password=...  — store a slot (URL-encode
+// the ssid/password); no params just reads back what is stored. Reboot for a
+// stored slot to take effect; connectWifi() tries slot 1 then slot 2.
+static esp_err_t wifiHandler(httpd_req_t *req) {
+  char query[256] = "";
+  if (httpd_req_get_url_query_len(req) > 0)
+    httpd_req_get_url_query_str(req, query, sizeof(query));
+  if (query[0]) {
+    char slotStr[4] = "", ssid[64] = "", pass[64] = "";
+    int slot = (httpd_query_key_value(query, "slot", slotStr, sizeof(slotStr)) == ESP_OK
+                && atoi(slotStr) == 2) ? 2 : 1;
+    bool haveSsid = httpd_query_key_value(query, "ssid", ssid, sizeof(ssid)) == ESP_OK;
+    httpd_query_key_value(query, "password", pass, sizeof(pass));
+    urlDecode(ssid);
+    urlDecode(pass);
+    if (haveSsid) {
+      wifiPrefs.begin("wifi", false);
+      wifiPrefs.putString(slot == 2 ? "ssid2" : "ssid1", ssid);
+      wifiPrefs.putString(slot == 2 ? "pass2" : "pass1", pass);
+      wifiPrefs.end();
+      Serial.printf("WiFi: slot %d stored: %s (reboot to use)\n", slot, ssid);
+    }
+  }
+  String ssid1, pass1, ssid2, pass2;
+  loadWifiCreds(ssid1, pass1, ssid2, pass2);
+  char body[256];
+  int len = snprintf(body, sizeof(body),
+      "{\"slot1\":\"%s\",\"slot2\":\"%s\",\"connectedSsid\":\"%s\",\"rssi\":%d}",
+      ssid1.c_str(), ssid2.c_str(), WiFi.SSID().c_str(),
+      WiFi.status() == WL_CONNECTED ? WiFi.RSSI() : 0);
+  httpd_resp_set_type(req, "application/json");
+  httpd_resp_set_hdr(req, "Cache-Control", "no-store");
+  return httpd_resp_send(req, body, len);
+}
+
 static esp_err_t ledHandler(httpd_req_t *req) {
   char query[160] = "";
   if (httpd_req_get_url_query_len(req) > 0)
@@ -378,9 +458,13 @@ static void startHttp() {
   httpd_uri_t ledPost = { "/led",    HTTP_POST, ledHandler,    NULL };
   httpd_uri_t micGet  = { "/mic",    HTTP_GET,  micHandler,    NULL };
   httpd_uri_t micPost = { "/mic",    HTTP_POST, micHandler,    NULL };
+  httpd_uri_t wifiGet  = { "/wifi",   HTTP_GET,  wifiHandler,   NULL };
+  httpd_uri_t wifiPost = { "/wifi",   HTTP_POST, wifiHandler,   NULL };
   httpd_register_uri_handler(server, &status);
   httpd_register_uri_handler(server, &ledGet);
   httpd_register_uri_handler(server, &ledPost);
+  httpd_register_uri_handler(server, &wifiGet);
+  httpd_register_uri_handler(server, &wifiPost);
   if (cameraOk) {
     httpd_register_uri_handler(server, &snap);
     httpd_register_uri_handler(server, &stream);
@@ -389,7 +473,7 @@ static void startHttp() {
     httpd_register_uri_handler(server, &micGet);
     httpd_register_uri_handler(server, &micPost);
   }
-  Serial.println("HTTP: / /snap /stream /led /mic on port 80");
+  Serial.println("HTTP: / /snap /stream /led /mic /wifi on port 80");
 }
 
 // ---- arduino ---------------------------------------------------------------------

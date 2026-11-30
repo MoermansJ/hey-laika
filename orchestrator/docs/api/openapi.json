@@ -16,6 +16,9 @@
     "description" : "The orchestrator-owned brain: behavior loop and personality",
     "name" : "Behavior"
   }, {
+    "description" : "The firmware's own pre-programmed walk (`kwkF`), played once through the adapter's arbiter. The counterpart of the walking policy for the walk demo page.",
+    "name" : "Firmware walk"
+  }, {
     "description" : "Every registered robot at once",
     "name" : "Fleet"
   }, {
@@ -28,11 +31,14 @@
     "description" : "Live metrics and hourly rollups",
     "name" : "Metrics"
   }, {
-    "description" : "Stationary Assistant, Roaming Assistant or Fruitfly: which systems are allowed to move her, and why",
+    "description" : "Stationary Assistant, Fruitfly or Phone: which systems are allowed to move her, and why",
     "name" : "Mode"
   }, {
     "description" : "One robot's hardware, brain relays and senses, addressed through its adapter",
     "name" : "Robot"
+  }, {
+    "description" : "A trained walking policy. Observed: what goes into it and what would come out, nothing sent to the robot. Driving (`/drive`): the adapter submits its 10 Hz leg targets through the arbiter, so Laika walks.",
+    "name" : "Walking policy"
   } ],
   "paths" : {
     "/api/actions" : {
@@ -179,7 +185,7 @@
     "/api/fleet/status" : {
       "get" : {
         "description" : "An unreachable adapter reports connected: false instead of an error.",
-        "operationId" : "status_2",
+        "operationId" : "status_4",
         "responses" : {
           "200" : {
             "content" : {
@@ -767,7 +773,7 @@
     "/api/robots/{robotId}/behavior/status" : {
       "get" : {
         "description" : "Loop running, owning instance, personality and last decision.",
-        "operationId" : "status_1",
+        "operationId" : "status_3",
         "parameters" : [ {
           "in" : "path",
           "name" : "robotId",
@@ -1092,83 +1098,6 @@
           }
         },
         "summary" : "Available animations",
-        "tags" : [ "Robot" ]
-      }
-    },
-    "/api/robots/{robotId}/collection_points" : {
-      "get" : {
-        "description" : "Relayed to the same path on the adapter. Filters: limit, since, until.",
-        "operationId" : "collectionPoints",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "robotId",
-          "required" : true,
-          "schema" : {
-            "type" : "string"
-          }
-        }, {
-          "in" : "query",
-          "name" : "filters",
-          "required" : true,
-          "schema" : {
-            "type" : "object",
-            "additionalProperties" : {
-              "type" : "string"
-            }
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "type" : "object",
-                  "additionalProperties" : {
-                    "type" : "object"
-                  }
-                }
-              }
-            },
-            "description" : "OK"
-          }
-        },
-        "summary" : "Roaming Assistant's collection points",
-        "tags" : [ "Robot" ]
-      }
-    },
-    "/api/robots/{robotId}/collection_points/{pointId}/photo" : {
-      "get" : {
-        "description" : "Relayed to the same path on the adapter.",
-        "operationId" : "collectionPointPhoto",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "robotId",
-          "required" : true,
-          "schema" : {
-            "type" : "string"
-          }
-        }, {
-          "in" : "path",
-          "name" : "pointId",
-          "required" : true,
-          "schema" : {
-            "type" : "string"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "image/jpeg" : {
-                "schema" : {
-                  "type" : "string",
-                  "format" : "binary"
-                }
-              }
-            },
-            "description" : "OK"
-          }
-        },
-        "summary" : "A collection point's photo",
         "tags" : [ "Robot" ]
       }
     },
@@ -1929,6 +1858,79 @@
         "tags" : [ "Robot" ]
       }
     },
+    "/api/robots/{robotId}/firmware-walk" : {
+      "get" : {
+        "description" : "`{active, phase: idle|standing|walking, elapsedS, lastStop}`. Relayed to the adapter.",
+        "operationId" : "status_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "robotId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : {
+                    "type" : "object"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Firmware walk status",
+        "tags" : [ "Firmware walk" ]
+      },
+      "post" : {
+        "description" : "Body: `{enabled: true}`. Stands her up, sends the firmware's default walk (`kwkF`) once and stands her up after. It cannot be interrupted or timed: the firmware answers nothing until the gait is done, so `{enabled: false}` is a 409. 400 for a bad body, 409 `refused` while the walking policy or the adapter's own autonomous loop is moving her. Relayed to the adapter.",
+        "operationId" : "toggle",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "robotId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : {
+                  "type" : "object"
+                }
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : {
+                    "type" : "object"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Play the firmware walk once",
+        "tags" : [ "Firmware walk" ]
+      }
+    },
     "/api/robots/{robotId}/fruitfly/status" : {
       "get" : {
         "description" : "Observability only — read-only snapshot of fruitfly_drive.py's last decoded state; the arbiter submission it drove has already happened by the time this is read.",
@@ -2273,7 +2275,7 @@
     },
     "/api/robots/{robotId}/mode/{mode}" : {
       "post" : {
-        "description" : "stationary | roaming | fruitfly. The orchestrator's personality-tick behavior loop is always kept stopped (Stationary Assistant is a one-time sit, no autonomous movement — see PERSONALITY_MODES_BRIEF.md §2 and the 2026-09-25 incident note in SetRobotModeUseCase), then relays the switch to the adapter, which owns conversation/navigation/fruitfly.",
+        "description" : "stationary | fruitfly. The orchestrator's personality-tick behavior loop is always kept stopped (Stationary Assistant is a one-time sit, no autonomous movement — see PERSONALITY_MODES_BRIEF.md §2 and the 2026-09-25 incident note in SetRobotModeUseCase), then relays the switch to the adapter, which owns conversation/navigation/fruitfly.",
         "operationId" : "set",
         "parameters" : [ {
           "in" : "path",
@@ -3260,6 +3262,278 @@
         "tags" : [ "Robot" ]
       }
     },
+    "/api/robots/{robotId}/policy" : {
+      "get" : {
+        "description" : "Each frame holds the sensor read, the 32 observation numbers by name, the 8 actions the policy produced and the leg targets (degrees, the simulation's mirrored leg frame) they mean. Frames newer than `since` only. Relayed to the adapter.",
+        "operationId" : "status",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "robotId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "since",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64",
+            "default" : 0
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 50
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : {
+                    "type" : "object"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Policy status and its newest frames",
+        "tags" : [ "Walking policy" ]
+      },
+      "post" : {
+        "description" : "Body, any subset: {enabled: bool, source: live|manual, manual: {rollDeg, pitchDeg, yawDeg}}. `live` reads Laika's tilt sensor (read-only); `manual` uses the given angles. The output is recorded and never sent to the robot (that is `/drive`). 409 while the policy is driving. Relayed to the adapter.",
+        "operationId" : "configure",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "robotId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : {
+                  "type" : "object"
+                }
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : {
+                    "type" : "object"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Switch the policy on or off, pick its input",
+        "tags" : [ "Walking policy" ]
+      }
+    },
+    "/api/robots/{robotId}/policy/drive" : {
+      "post" : {
+        "description" : "Body: {enabled: bool, maxDurationS?: number (1..600)}. Enabling stands her up, switches the firmware's gyro balancing off and sends the policy's leg targets through the arbiter (manual priority); disabling, the time limit, a tip-over or a lost tilt sensor stand her up (lie her down after a fall) and switch balancing back on. 409 `refused` with a message when it will not start: low battery, battery unreadable, autonomous loop running, a reversed knee check, no exported policy. Relayed to the adapter.",
+        "operationId" : "drive",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "robotId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : {
+                  "type" : "object"
+                }
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : {
+                    "type" : "object"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Let the policy walk Laika, or stop it",
+        "tags" : [ "Walking policy" ]
+      }
+    },
+    "/api/robots/{robotId}/policy/knee-check" : {
+      "post" : {
+        "description" : "Stands her up, raises both front knees 15 degrees, reads the body pitch and puts them back. The simulation predicts about -3 degrees (nose up). The verdict (`as simulated`, `reversed`, `inconclusive`) shows in `drive.kneeCheck` of the policy status; `reversed` blocks the walk. Run it on the floor, not in the harness. 409 while the policy is walking. Relayed to the adapter.",
+        "operationId" : "kneeCheck",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "robotId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : {
+                    "type" : "object"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Check which way a positive knee angle moves her lower leg",
+        "tags" : [ "Walking policy" ]
+      }
+    },
+    "/api/robots/{robotId}/policy/model" : {
+      "post" : {
+        "description" : "Body: `{id: <run name from /models>}`. 404 for an unknown run, 409 while the policy is walking. Returns the same payload as `/models`. Relayed to the adapter.",
+        "operationId" : "selectModel",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "robotId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : {
+                  "type" : "object"
+                }
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : {
+                    "type" : "object"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Load another installed walking policy",
+        "tags" : [ "Walking policy" ]
+      }
+    },
+    "/api/robots/{robotId}/policy/models" : {
+      "get" : {
+        "description" : "Every exported policy folder the adapter holds (one per training run) and which one is loaded: `{active, models: [{id, dir, label, maxTargetStepDeg, controlHz}]}`. Relayed to the adapter.",
+        "operationId" : "models",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "robotId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : {
+                    "type" : "object"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The installed walking policies",
+        "tags" : [ "Walking policy" ]
+      }
+    },
+    "/api/robots/{robotId}/policy/reset" : {
+      "post" : {
+        "description" : "Clears the action history, the rhythm clock, the heading goal and the frame log. Relayed to the adapter.",
+        "operationId" : "reset",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "robotId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : {
+                    "type" : "object"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Start a fresh episode",
+        "tags" : [ "Walking policy" ]
+      }
+    },
     "/api/robots/{robotId}/polling" : {
       "get" : {
         "description" : "Relayed to the same path on the adapter.",
@@ -4070,7 +4344,7 @@
     "/api/robots/{robotId}/status" : {
       "get" : {
         "description" : "Hardware, battery and connection state as the adapter reports it.",
-        "operationId" : "status",
+        "operationId" : "status_2",
         "parameters" : [ {
           "in" : "path",
           "name" : "robotId",
@@ -4650,7 +4924,7 @@
           },
           "mode" : {
             "type" : "string",
-            "enum" : [ "STATIONARY", "ROAMING", "FRUITFLY", "PHONE" ]
+            "enum" : [ "STATIONARY", "FRUITFLY", "PHONE" ]
           },
           "robotId" : {
             "type" : "string"

@@ -1,0 +1,58 @@
+{
+  "at": 1793547598.0498345,
+  "bundleId": "0116",
+  "cloud": {
+    "depthM": {
+      "max": 5.68,
+      "mean": 3.22,
+      "min": 0.4
+    },
+    "extentM": {
+      "x": [
+        -3.55,
+        2.95
+      ],
+      "y": [
+        -1.64,
+        3.79
+      ],
+      "z": [
+        0.4,
+        5.57
+      ]
+    },
+    "keptAfterConfidence": 74897,
+    "pixels": 76800,
+    "points": 1000,
+    "rejectedPct": 2.5
+  },
+  "frameBytes": 23486,
+  "frameSize": [
+    240,
+    320
+  ],
+  "id": 3,
+  "inferenceMs": 165.5,
+  "provider": "DmlExecutionProvider",
+  "set": "session",
+  "settings": {
+    "captureIntervalS": 0.5,
+    "confidenceCutoff": 0.05,
+    "edgeReject": 0.1,
+    "farM": 6.0,
+    "frameBaseUrl": "http://localhost:8080",
+    "hfovDeg": 65.0,
+    "minHits": 1,
+    "model": "small",
+    "nearM": 0.4,
+    "persist": true,
+    "pointDensity": 1000,
+    "robotId": "bittle-1",
+    "setName": "session",
+    "source": "fixture",
+    "voxelM": 0.03
+  },
+  "source": "fixture:person",
+  "telemetry": {},
+  "totalMs": 176.0
+}

@@ -31,7 +31,6 @@ from app.conversation import ConversationService, InfoTool, battery_sentence
 from app.power_saver import PowerSaver
 from app.ears import EarsService, build_transcriber
 from app.event_binder import EventBinder
-from app.explorer import ExplorerService
 from app.fruitfly_drive import FruitflyDriveService
 from app.eyes import EyesService, build_detector
 from app.mode import ModeService
@@ -48,6 +47,9 @@ from app.voice import (BEEP_PATTERNS, TtsNotConfiguredError, ollama_health,
 from app.config import Config
 from app.models import init_db
 from app.personality_engine import MissingCredentialsError, PersonalityEngine
+from app.firmware_walk import FirmwareWalkService, WalkRefused
+from app.policy import PolicyService, PolicyUnavailable, list_models
+from app.policy_drive import DriveRefused, PolicyDriveService
 from app.poll_policy import PollPolicy
 from app.power import PowerTracker
 from app.robot_schema import SERVO_LIMITS, build_schema
@@ -100,6 +102,24 @@ senses = SensesService(
     bittle, is_away=lambda: leash.enabled and not Config.MOCK_RICH)
 senses.instrument(bittle)
 senses.init()
+# Walking policy: reads the tilt sensor and records what the trained policy would
+# do. It is handed ONLY the sensor read, never the arbiter or the controller.
+policy = PolicyService(Config.WALK_POLICY_DIR, senses.read_orientation)
+# ...until the console's "Walk" toggle: policy_drive.py then submits its targets through the arbiter
+# (manual priority, cause "policy"). `autonomous` is defined further down; looked up when asked.
+policy_drive = PolicyDriveService(
+    arbiter, bittle, policy, senses.read_orientation,
+    config={"maxDurationS": Config.POLICY_MAX_DURATION_S, "minBatteryPct": Config.POLICY_MIN_BATTERY_PCT},
+    blocked_by=lambda: ("the adapter's own autonomous loop is running; stop it first"
+                        if autonomous.running else
+                        "the firmware walk is running; stop it first" if firmware_walk.active else None),
+    log=lambda kind, message: log_activity(kind, message))
+# The firmware's own `kwkF` walk for a set number of seconds, through the arbiter (the walk demo page's left button).
+firmware_walk = FirmwareWalkService(
+    arbiter,
+    blocked_by=lambda: ("the adapter's own autonomous loop is running; stop it first" if autonomous.running else
+                        "the walking policy is driving; stop it first" if policy_drive.active else None),
+    log=lambda kind, message: log_activity(kind, message))
 # Power sessions: snapshot stats at power-on/off for battery-health trends
 # and runtime prediction.
 power = PowerTracker(bittle)
@@ -193,22 +213,10 @@ navigation = NavigationService(
 navigation.instrument(bittle)
 if Config.NAV_ENABLED:
     navigation.init()
-# Roaming Assistant's frontier explorer (PERSONALITY_MODES_BRIEF.md §5):
-# walks the frontier of the occupancy grid, photographing and logging a
-# collection point at each vantage. Started/stopped by mode switches, not
-# NAV_ENABLED, but it has nothing to drive without navigation.
-explorer = ExplorerService(
-    navigation, nav_grid, nav_planner, senses, eyes,
-    battery_reader=lambda: _battery_reading().get("battery"),
-    trigger=event_binder.trigger,
-    config={"sessionCapS": Config.ROAMING_SESSION_CAP_S,
-            "batteryFloor": Config.ROAMING_BATTERY_FLOOR,
-            "minScore": Config.ROAMING_MIN_SCORE})
-explorer.init()
 # Fruitfly's connectome bridge (PERSONALITY_MODES_BRIEF.md §6.3, F2): polls
 # the live sim (a separate dog/fruitfly/server.py process) and submits one
 # short gait burst per decoded command at `agent` priority. Started/stopped
-# by mode switches, same as the explorer above.
+# by mode switches.
 fruitfly_drive = FruitflyDriveService(
     arbiter, Config.FRUITFLY_SIM_URL, gf_url=Config.FRUITFLY_GF_URL,
     trigger=event_binder.trigger,
@@ -217,7 +225,7 @@ fruitfly_drive = FruitflyDriveService(
 # Personality modes (docs/design/PERSONALITY_MODES_BRIEF.md): the
 # orchestrator owns the mode itself and pushes changes here; this mirror
 # flips conversation/eyes/arbiter on the adapter side.
-mode = ModeService(arbiter, conversation, eyes, event_binder, behavior_store, explorer,
+mode = ModeService(arbiter, conversation, eyes, event_binder, behavior_store,
                    fruitfly_drive=fruitfly_drive)
 
 
@@ -1262,6 +1270,42 @@ def satellite_status(robot_id: str):
                         **satellite.info()}), 502
 
 
+@app.get("/api/robots/<robot_id>/satellite/wifi")
+@robot_scoped
+def satellite_wifi_get(robot_id: str):
+    if not satellite.enabled:
+        return jsonify({"error": "not_configured",
+                        "message": "SATELLITE_HOST is not set"}), 409
+    try:
+        return jsonify({"robotId": robot_id, **satellite.wifi()})
+    except SatelliteError as exc:
+        return jsonify({"error": "satellite_unreachable", "message": str(exc)}), 502
+
+
+@app.post("/api/robots/<robot_id>/satellite/wifi")
+@robot_scoped
+def satellite_wifi_set(robot_id: str):
+    if not satellite.enabled:
+        return jsonify({"error": "not_configured",
+                        "message": "SATELLITE_HOST is not set"}), 409
+    data = request.get_json(silent=True) or {}
+    ssid = data.get("ssid")
+    if not ssid:
+        return jsonify({"error": "bad_request", "message": "'ssid' is required"}), 400
+    try:
+        slot = int(data.get("slot", 2))
+    except (TypeError, ValueError):
+        return jsonify({"error": "bad_request", "message": "'slot' must be 1 or 2"}), 400
+    try:
+        result = satellite.set_wifi(slot, ssid, data.get("password", ""))
+    except ValueError as exc:
+        return jsonify({"error": "bad_request", "message": str(exc)}), 400
+    except SatelliteError as exc:
+        return jsonify({"error": "satellite_unreachable", "message": str(exc)}), 502
+    log_activity("satellite_wifi", f"Satellite WiFi slot {slot} stored: {ssid}")
+    return jsonify({"robotId": robot_id, **result})
+
+
 @app.get("/api/robots/<robot_id>/eyes")
 @robot_scoped
 def eyes_status(robot_id: str):
@@ -1324,6 +1368,134 @@ def eyes_detect(robot_id: str):
         return jsonify({"error": "not_configured", "message": str(exc)}), 409
     return jsonify({"robotId": robot_id, "persons": persons,
                     "inferenceMs": eyes.stats["inferenceMs"]})
+
+
+@app.get("/api/robots/<robot_id>/policy")
+@robot_scoped
+def policy_status(robot_id: str):
+    """Status plus the newest frames (?since=<seq>&limit=<n>): what goes into the walking
+    policy and what comes out. Nothing here moves her."""
+    since = _num_param(request.args, "since", 0, lo=0)
+    limit = _num_param(request.args, "limit", 50, lo=1, hi=300)
+    return jsonify({"robotId": robot_id, **policy.status(), "drive": policy_drive.status(),
+                    "frames": policy.frames(since, limit)})
+
+
+@app.post("/api/robots/<robot_id>/policy")
+@robot_scoped
+def policy_config(robot_id: str):
+    """{"enabled": bool, "source": "live"|"manual", "manual": {"rollDeg","pitchDeg","yawDeg"}}.
+    Any subset. Enabling starts a fresh episode; the output is recorded, not sent."""
+    data = request.get_json(silent=True) or {}
+    if policy_drive.active and any(data.get(k) is not None for k in ("enabled", "source")):
+        return jsonify({"error": "driving", "message": "The policy is driving Laika: stop the walk first."}), 409
+    try:
+        before = policy.enabled
+        result = policy.configure(enabled=data.get("enabled"), source=data.get("source"),
+                                  manual=data.get("manual"))
+    except PolicyUnavailable as exc:
+        return jsonify({"error": "not_configured", "message": str(exc)}), 409
+    except (TypeError, ValueError) as exc:
+        return jsonify({"error": "bad_request", "message": str(exc)}), 400
+    if result["enabled"] != before:
+        log_activity("policy", f"Walking policy {'on' if result['enabled'] else 'off'} "
+                               f"({result['source']} input, output not sent to the robot)", feed=False)
+    return jsonify({"robotId": robot_id, **result, "frames": []})
+
+
+@app.get("/api/robots/<robot_id>/firmware-walk")
+@robot_scoped
+def firmware_walk_status(robot_id: str):
+    return jsonify({"robotId": robot_id, **firmware_walk.status()})
+
+
+@app.post("/api/robots/<robot_id>/firmware-walk")
+@robot_scoped
+def firmware_walk_toggle(robot_id: str):
+    """{"enabled": true}: stand her up, play the firmware's default walk (`kwkF`) once and stand her up after.
+    It cannot be interrupted (the firmware answers nothing until the gait is done), so there is no stop: 409
+    for {"enabled": false}."""
+    data = request.get_json(silent=True) or {}
+    if not isinstance(data.get("enabled"), bool):
+        return jsonify({"error": "bad_request", "message": "'enabled' must be true or false"}), 400
+    if not data["enabled"]:
+        return jsonify({"error": "not_stoppable", "message": "the firmware walk plays out once and cannot be interrupted"}), 409
+    try:
+        result = firmware_walk.start()
+    except WalkRefused as exc:
+        return jsonify({"error": "refused", "message": str(exc)}), 409
+    return jsonify({"robotId": robot_id, **result})
+
+
+def _policy_models_payload(robot_id: str) -> dict:
+    active = policy.policy.meta.get("run") if policy.policy else None
+    return {"robotId": robot_id, "active": active, "models": list_models(Path(Config.WALK_POLICY_DIR).parent)}
+
+
+@app.get("/api/robots/<robot_id>/policy/models")
+@robot_scoped
+def policy_models(robot_id: str):
+    """The exported policies installed next to the default one (models/walk_policy*), and which is loaded."""
+    return jsonify(_policy_models_payload(robot_id))
+
+
+@app.post("/api/robots/<robot_id>/policy/model")
+@robot_scoped
+def policy_select_model(robot_id: str):
+    """{"id": "walk16"}: load that exported policy. Refused while a walk is running."""
+    if policy_drive.active:
+        return jsonify({"error": "driving", "message": "The policy is driving Laika: stop the walk first."}), 409
+    wanted = (request.get_json(silent=True) or {}).get("id")
+    models = list_models(Path(Config.WALK_POLICY_DIR).parent)
+    chosen = next((m for m in models if m["id"] == wanted), None)
+    if chosen is None:
+        return jsonify({"error": "not_found", "message": f"no installed policy '{wanted}'",
+                        "available": [m["id"] for m in models]}), 404
+    try:
+        policy.load_model(Path(Config.WALK_POLICY_DIR).parent / chosen["dir"])
+    except PolicyUnavailable as exc:
+        return jsonify({"error": "not_configured", "message": str(exc)}), 409
+    log_activity("policy", f"Walking policy {chosen['id']} loaded", feed=False)
+    return jsonify(_policy_models_payload(robot_id))
+
+
+@app.post("/api/robots/<robot_id>/policy/reset")
+@robot_scoped
+def policy_reset(robot_id: str):
+    if policy_drive.active:
+        return jsonify({"error": "driving", "message": "The policy is driving Laika: stop the walk first."}), 409
+    return jsonify({"robotId": robot_id, **policy.reset(), "frames": []})
+
+
+@app.post("/api/robots/<robot_id>/policy/drive")
+@robot_scoped
+def policy_drive_config(robot_id: str):
+    """{"enabled": bool, "maxDurationS": number}. Enabling stands Laika up, switches the firmware's gyro
+    balancing off and walks with the policy's 10 Hz targets through the arbiter; disabling (or the time
+    limit, a fall, a lost sensor) stands her up again and switches balancing back on."""
+    data = request.get_json(silent=True) or {}
+    if not isinstance(data.get("enabled"), bool):
+        return jsonify({"error": "bad_request", "message": "'enabled' must be true or false"}), 400
+    try:
+        result = policy_drive.start(data.get("maxDurationS")) if data["enabled"] else policy_drive.stop()
+    except (TypeError, ValueError) as exc:
+        return jsonify({"error": "bad_request", "message": str(exc)}), 400
+    except DriveRefused as exc:
+        return jsonify({"error": "refused", "message": str(exc)}), 409
+    return jsonify({"robotId": robot_id, **result})
+
+
+@app.post("/api/robots/<robot_id>/policy/knee-check")
+@robot_scoped
+def policy_knee_check(robot_id: str):
+    """Stand, raise both front knees 15 deg, read the body pitch, put them back: tells whether a
+    positive knee angle moves her lower leg the way the simulation (and so the policy) assumes.
+    Run it on the floor, not in the harness (a harness holds her level)."""
+    try:
+        result = policy_drive.knee_check()
+    except DriveRefused as exc:
+        return jsonify({"error": "refused", "message": str(exc)}), 409
+    return jsonify({"robotId": robot_id, **result})
 
 
 @app.get("/api/robots/<robot_id>/mood")
@@ -1649,9 +1821,9 @@ def mode_status(robot_id: str):
 def mode_set(robot_id: str):
     data = request.get_json(silent=True) or {}
     requested = data.get("mode")
-    if requested not in ("stationary", "roaming", "fruitfly"):
+    if requested not in ("stationary", "fruitfly"):
         return jsonify({"error": "bad_request",
-                        "message": "'mode' must be stationary, roaming or fruitfly"}), 400
+                        "message": "'mode' must be stationary or fruitfly"}), 400
     # The orchestrator resyncs the persisted mode on every boot (and the
     # console may re-POST the mode it already shows); only a real transition
     # is activity-log-worthy, or every idempotent resync spams the feed.
@@ -1660,30 +1832,6 @@ def mode_set(robot_id: str):
     if changed:
         log_activity("mode", f"mode -> {requested}")
     return jsonify({"robotId": robot_id, **result})
-
-
-@app.get("/api/robots/<robot_id>/collection_points")
-@robot_scoped
-def collection_points_list(robot_id: str):
-    """Filtered slice of the roaming explorer's collection points, newest
-    first. ?since= / ?until= are epoch seconds; ?limit= caps the page."""
-    args = request.args
-    result = explorer.points(
-        limit=_num_param(args, "limit", 200, lo=1, hi=300),
-        since=_num_param(args, "since", None, lo=0, kind=float),
-        until=_num_param(args, "until", None, lo=0, kind=float))
-    return jsonify({"robotId": robot_id, **result})
-
-
-@app.get("/api/robots/<robot_id>/collection_points/<int:point_id>/photo")
-@robot_scoped
-def collection_points_photo(robot_id: str, point_id: int):
-    jpeg = explorer.photo(point_id)
-    if jpeg is None:
-        return jsonify({"error": "no_photo",
-                        "message": "no photo stored for this point"}), 404
-    return app.response_class(jpeg, mimetype="image/jpeg",
-                              headers={"Cache-Control": "no-store"})
 
 
 @app.get("/api/robots/<robot_id>/arbiter/status")

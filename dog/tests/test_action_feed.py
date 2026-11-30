@@ -36,7 +36,7 @@ def wait_for(predicate, timeout=5.0):
 
 def test_tags_name_the_mode_or_subsystem_that_generated_the_action():
     assert source_tag({"type": "fruitfly"}) == "FRUITFLY"
-    assert source_tag({"type": "nav.target", "target": {}}) == "ROAMING"
+    assert source_tag({"type": "nav.target", "target": {}}) == "NAV"
     assert source_tag({"type": "mode", "mode": "stationary"}) == "MODE"
     assert source_tag({"type": "manual", "via": "api"}) == "MANUAL"
 
@@ -114,7 +114,7 @@ def test_a_step_without_a_label_falls_back_to_its_command():
 
     assert wait_for(lambda: feed.recent())
     entry = feed.recent()[0]
-    assert entry["action"] == "kup" and entry["tag"] == "ROAMING"
+    assert entry["action"] == "kup" and entry["tag"] == "NAV"
 
 
 def test_a_pause_only_step_is_not_recorded_as_an_action():

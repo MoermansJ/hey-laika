@@ -101,6 +101,20 @@ def _ensure_columns() -> None:
                     f"ALTER TABLE wifi_samples ADD COLUMN {name} {kind}"))
 
 
+def parse_orientation(lines) -> tuple[float, float, float] | None:
+    """(yaw, pitch, roll) from the firmware's `ICM: ax ay az yaw pitch roll` line, None when the
+    reply carries none. The firmware prints at most one such line per 200 ms (imu.h
+    PRINT6AXIS_MIN_INTERVAL); a `gp` sooner than that answers with the bare `g` echo."""
+    if not lines:
+        return None
+    for line in "\n".join(lines).splitlines():
+        if "ICM" in line or "MCU" in line:
+            floats = _FLOAT_RE.findall(line)
+            if len(floats) >= 6:
+                return float(floats[3]), float(floats[4]), float(floats[5])
+    return None
+
+
 class SensesService:
     def __init__(self, controller, config: dict | None = None,
                  is_away=lambda: False):
@@ -292,14 +306,7 @@ class SensesService:
             lines = self.controller.query("gp")
         except Exception:
             return None
-        if not lines:
-            return None
-        for line in "\n".join(lines).splitlines():
-            if "ICM" in line or "MCU" in line:
-                floats = _FLOAT_RE.findall(line)
-                if len(floats) >= 6:
-                    return float(floats[3]), float(floats[4]), float(floats[5])
-        return None
+        return parse_orientation(lines)
 
     def _read_battery(self) -> float | None:
         try:

@@ -1,0 +1,250 @@
+# Single source of truth for the Bittle walking task: physics, servo model,
+# command link, reset, reward weights and PPO settings. walk_env.py / walk_train.py /
+# walk_watch.py / walk_eval.py all read this file; a copy is saved into each
+# run folder so a trained model always carries the settings it was trained on.
+#
+# Revised 2026-11-13 (walk05 onward). Every real-dog number carries a provenance tag:
+#   [MEASURED]    tested on Laika; source named
+#   [DATASHEET]   from a retailer listing, NOT verified on Laika (no official Petoi datasheet found)
+#   [ASSUMED]     a guess; replace when measured (the range in [randomize] covers the uncertainty)
+#   [RANDOMIZED]  drawn from a range every episode, so the policy cannot rely on one value
+# Anything not tagged is a simulator setting, not a property of the dog.
+#
+# Revised 2026-11-18 (walk12 onward): two switchable heading-reward changes in [reward], heading_gate_terms
+# (walk12) and heading_progress (walk13), meant to keep walk10's straightness and get back walk09's stepping.
+# Missing keys mean the walk10 behaviour, so every older run's saved config still replays unchanged.
+#
+# Revised 2026-11-14 (walk09 onward) from the harness session with Laika
+# (orchestrator/docs/robot/SESSION_2026-11-14.md): turning rates worked out from angle reads,
+# sensor resolution and lower noise, missed reads, stalled commands, heavier dog. The reward is
+# walk08's, unchanged, so walk08 vs walk09 isolates the more faithful world.
+
+# Revised 2026-11-29 (walk15 onward) from the first real floor trials of walk14 (3 walks, all fell within 3 s) and two
+# stand-still tests on the floor (orchestrator/docs/design/WALKING_POLICY.md, CLAUDE.md 2026-11-29 rows):
+#  - [comms] one move+tilt exchange is one ~100 ms firmware slot; the firmware prints a tilt line at most every 200 ms,
+#    so about every second reading is missing (imu_miss_prob 0.5); stalls of 0.4-0.7 s happen about 2-10% of the
+#    time; steps of 12 deg or less finish inside one slot, 15-18 deg more often do not (max_target_step_deg 12).
+#  - [randomize] a fitted dog: with the same +-4 / +-8 deg crouch-and-rise commands on the floor, her pitch swung
+#    std 3.5 / 4.7 deg; the old sim dog barely moved (0.2 deg) or flipped. Matching it needs a heavier dog with
+#    weaker servos than the old ranges (mass x2-3 with torque x0.25-0.4 fitted best; the box below is the part of
+#    that where a standing dog does not collapse). Her roll wobble (std 1.7-2.6 deg) is NOT reproduced: the sim
+#    dog is left-right symmetric and she is not.
+#
+[sim]
+urdf = "bittle-simulation/models/bittle_modified.urdf"
+global_scaling = 0.1     # the URDF is 10x life size; 0.1 gives 0.18 x 0.12 x 0.09 m at 0.271 kg
+                         # [ASSUMED] mass: the stock robot. Laika also carries a camera satellite, a
+                         # speaker and a 1000 mAh pack, so she is heavier; see [randomize] mass_scale.
+sim_hz = 240             # physics steps per second
+action_repeat = 24       # physics steps per policy action -> 10 Hz control.
+                         # [MEASURED] 2026-11-14, harness, legs unloaded: one tilt read plus one 5 deg command
+                         # for all 8 leg joints takes 102 ms over WiFi and 107 ms over USB (9.3-9.8 per
+                         # second). Not yet measured while walking on the floor.
+                         # (orchestrator/docs/robot/SESSION_2026-11-14.md)
+solver_iterations = 50
+floor_friction = 1.0     # contact friction = floor_friction * foot_friction
+foot_friction = 0.7      # [RANDOMIZED] below; this is the centre value (rubber on a mat/wood, unmeasured)
+
+[servo]
+max_torque = 0.20        # N*m (about 2 kg*cm). [ASSUMED], on the weak side. [DATASHEET] retailer listings
+                         # give 3 kg*cm (0.29 N*m) stall for the servo sets, no-load, unverified for
+                         # Laika's servos; 0.20 leaves margin for load and battery sag. [RANDOMIZED] below.
+max_speed = 4.4          # rad/s. [MEASURED] 2026-08-30: the firmware moves joints at ~250 deg/s; a 10 deg move
+                         # took 0.054 s (orchestrator/docs/robot/VALIDATION_RESULTS.md, test 2.3).
+                         # The listings' no-load 0.07 s/60 deg (~15 rad/s) is not the limit; the firmware is.
+position_gain = 0.3
+velocity_gain = 1.0
+quantize_deg = 1.0       # [MEASURED] real servos take whole-degree targets (also found by Jabbour et al. 2022)
+
+[comms]
+# The command link to the real dog.
+max_target_step_deg = 12.0   # [MEASURED + ASSUMED] The firmware silently DROPS a command sent while a move is
+                             # still running (VALIDATION_RESULTS.md). At ~250 deg/s plus ~14 ms overhead
+                             # (10 deg = 54 ms) a move of N deg takes about N/250 + 0.014 s. 18 deg = 86 ms,
+                             # which finishes inside the 100 ms control step with ~14% margin. The target is
+                             # not allowed to jump further than this per step, so no command is ever dropped.
+                             # [MEASURED] 2026-11-14: over WiFi a move of up to 18 deg is reported done within
+                             # one 102 ms step (40 deg: 205 ms); over USB 18 deg takes 122 ms.
+latency_s = 0.03             # [ASSUMED] delay from sending a command to the servos starting to move. Used when
+                             # latency is not randomized. WiFi round trips seen in the ranger were 50-90 ms.
+stall_prob = 0.06            # [MEASURED] 2026-11-14: 2 of 78 WiFi exchanges took about 0.5 s instead of 0.1 s.
+stall_s = [0.4, 0.7]  # [MEASURED] 2026-11-29: 400-717 ms in 2-10% of exchanges, floor and harness         # During a stall nothing new is sent and the dog carries on with the last command.
+
+[observation]
+# "imu_commands": roll, pitch, turning rates and the last three commands - all the real dog can
+#                 provide. Its servos return no measured angles (fp test, 2026-10-25).
+# "imu_commands_clock": the same plus the rhythm clock of [gait] (two numbers: where in the step
+#                 cycle we are). The clock is arithmetic on the controlling computer, so the real dog has it.
+# "joints":       the first design, with measured joint angles and speeds (simulation only).
+mode = "imu_commands_clock"
+# How the three turning rates among the inputs are obtained:
+# "exact":       straight from the simulator (walk04-walk08). Laika cannot supply this.
+# "differenced": [MEASURED 2026-11-14] her sensor reports angles only (`gp`: yaw, pitch, roll), so a
+#                rate is the change between two reads divided by the time between them. walk09 onward.
+rates = "differenced"
+# walk10: one extra input, the heading error = the yaw the sensor reports minus the yaw we want (radians,
+# wrapped to +-pi). The sensor already reports yaw (`gp`); the controlling computer subtracts the goal, e.g.
+# the reading from when it started walking. Without it the policy only feels how fast it turns, never how far
+# it has turned, so it could not tell a straight walk from a curve.
+heading = true
+
+[gait]
+# The rhythm the dog is asked to step in (walk07 onward). Each paw gets a turn to be in the air:
+# from swing_start (as a fraction of the cycle) for swing_ratio of the cycle. The rest of the time
+# it should stand on that paw.
+name = "walk"                          # one paw at a time, three always on the floor: the steadiest torso
+period_s = 1.0                         # one full cycle = 10 commands
+swing_ratio = 0.25                     # each paw is in the air for a quarter of the cycle
+swing_start = [0.0, 0.25, 0.5, 0.75]   # left back, left front, right back, right front
+# A trot would be: name = "trot", swing_ratio = 0.4, swing_start = [0.0, 0.5, 0.5, 0.0] (diagonal pairs).
+
+[pose]
+# Angles are in the mirrored "leg frame": the same number means the same
+# posture on the left and right side. 30/30 is OpenCat's standing pose.
+nominal_shoulder_deg = 30.0
+nominal_knee_deg = 30.0
+action_scale_deg = 35.0  # action +-1 moves a joint this far from nominal
+limit_lo_deg = -15.0     # hard clamp on every target, whatever the action
+limit_hi_deg = 75.0
+
+[randomize]
+# Drawn fresh every episode from [low, high]. This is how the policy copes with numbers we could
+# not measure: instead of trusting one guess it has to work across the whole plausible range.
+mass_scale = [1.3, 2.0]  # walk15: FITTED 2026-11-29 (see the header note); was [1.15, 1.4].       # [DATASHEET] x the URDF mass of 271 g -> 312 to 379 g. Product pages add up to about
+                               # 315-370 g (robot 265-290 g, satellite 5, speaker 12, ranger 13-17, LED 5, plus
+                               # unlisted cables and mounts). Not weighed. Was [0.9, 1.4] up to walk08.
+foot_friction = [0.25, 0.6]  # walk17: slippery floors first (wood); walk16 was fine on wood, flipped on carpet, and in sim tilt rises with grip (6.1 deg at 0.4, 11 at 1.0). walk15/16: [0.3, 0.7]; walk14: [0.4, 1.1].     # [ASSUMED] paw friction (was fixed at 0.7); slippery floor to grippy mat
+torque_scale = [0.3, 0.55]  # walk15: FITTED 2026-11-29 (weak servos relative to her weight); was [0.6, 1.2].      # [ASSUMED] x max_torque -> 0.12 to 0.24 N*m (datasheet stall 0.29)
+speed_scale = [0.8, 1.05]      # [ASSUMED] x max_speed; the 4.4 rad/s was measured, but battery sag slows it
+latency_s = [0.0, 0.08]        # [ASSUMED] command latency, seconds
+imu_angle_noise_rad = 0.005    # noise on the angles the policy sees (~0.3 deg). [MEASURED] 2026-11-14: 0.10 deg
+                               # (std) standing still in the harness; [ASSUMED] three times that for walking,
+                               # which has not been measured. Was 0.01 up to walk08.
+imu_angle_quantum_deg = 0.1    # [MEASURED] 2026-11-14: the sensor prints angles in steps of 0.1 deg
+imu_miss_prob = 0.5  # walk15: [MEASURED] 2026-11-29 the firmware prints a tilt line at most every 200 ms, so every second read is empty; was 0.05.           # [ASSUMED] chance that a tilt read does not come back, so the previous reading is
+                               # kept. Standing: 0 of 165 missed; in the rest posture 27 of 40 did, cause unknown.
+imu_rate_noise_rads = 0.10     # only used with rates = "exact"; differenced rates get their noise from the angles
+
+[reset]
+pose_noise_deg = 5.0     # per-joint random offset in the starting pose
+yaw_noise_deg = 15.0     # walk10: was 5. The goal stays the same line, so the dog must first steer back onto it
+tilt_noise_deg = 2.0     # random starting roll/pitch
+settle_s = 0.25          # hold the starting pose this long before the episode begins
+
+[episode]
+max_seconds = 10.0
+fall_tilt_rad = 0.9      # body tilted further than this = fallen
+fall_height_frac = 0.5   # body lower than this fraction of standing height = fallen
+
+[reward]
+# Redesigned 2026-11-13 for walk06 (Jon: legs do the moving, steady torso, dog-like).
+# walk07 (2026-11-14) adds the rhythm clock: lift, plant, and a target speed a real walk can reach.
+# walk08 adds two fixes agreed with Jon: stride (pay for the step itself) and track_window_s.
+# walk05 kept the old reward and learned to push itself along on planted, sliding back paws.
+# Every weight is "per 1/30 s" (so it means the same at any control rate) unless it says otherwise.
+# All the measuring is done every physics step (240 per second), not once per command.
+#
+#   + track   * exp( -((speed the way the nose points - track_speed)^2 + sideways speed^2) / track_sigma^2 )
+#   + stride  * (how far forward a landing paw was carried / stride_length)^2, per landing        [walk08+]
+#   + lift    * how fully each paw is lifted while the rhythm says it is that paw's turn (0..1)   [walk07+]
+#   + alive
+#   - plant   * number of paws in the air while the rhythm says they should be standing          [walk07+]
+#   - heading * (angle turned away from the goal direction)^2
+#   - yawrate * (turning speed of the nose)^2                                                          [walk10+]
+#   - cross   * (sideways distance from the goal line through the start)^2                             [walk10+]
+#   - bob     * (up/down speed of the torso)^2
+#   - rock    * (roll speed^2 + pitch speed^2 of the torso)
+#   - tilt    * (roll^2 + pitch^2)
+#   - height  * ((torso height - standing height) / standing height)^2
+#   - slip    * sliding speed of every paw that is on the floor, added over the paws
+#   - contact * share of the time a knee, upper leg, lower leg or the belly touches the floor
+#   - stance  * (leg commands averaged over about 1 s, as distance from the standing pose)^2, mean of 8 joints
+#   - jerk    * sum((action - last_action)^2)              (per command, not per 1/30 s)
+#   - energy  * mean mechanical power of the servos [W]
+#   - fall    (once, on the step the dog falls; the episode then ends)
+#
+# How they combine: reward = (track + stride + lift + alive) * exp(sum of the penalties / penalty_scale) - fall.
+# Penalties take away a share of what the dog earns instead of being subtracted. Tested before training:
+# with plain subtraction the walk05 shuffle scored -796 per episode and standing still +58, and any
+# clumsy first attempt at moving scored below standing, so the dog would have learned to stand.
+# This form is from Margolis & Agrawal 2022 ("Walk These Ways"). The logs show each penalty as its
+# share of the reward it took away, so the terms still add up to the total.
+# walk10 (straight walking): walk09 curved ~39 deg in 10 s because (a) it was paid for speed along wherever the
+# nose pointed, so a curve paid in full, (b) it never saw how far it had turned. Fixes: goal = "world" counts
+# speed along a fixed line and measures heading from it; heading_gate_deg cuts track and stride income when the
+# nose is off that line; yawrate and cross are new penalties; [observation] heading and [reset] yaw_noise_deg above.
+goal = "world"               # "nose" = walk06-walk09 behaviour (start direction, speed along the current nose)
+heading_gate_deg = 15.0      # earnings are multiplied by exp(-(error/this)^2). walk10-walk12, walk14: 15 (15 deg off
+                             # keeps 37%, 30 deg 2%). walk13: 30 (15 deg off keeps 78%, 30 deg 37%), so striding was
+                             # hardly cut while learning to steer; heading_progress did the steering. walk13 stepped no
+                             # better than walk10 by 500k steps and was stopped there.
+# walk12 (2026-11-18), candidate A: which earnings the gate cuts. "move" (walk10/walk11, and the default when the key
+# is missing) = only track and stride. "all" = lift and alive as well. Why: walk10 was 22-28 deg off the line early in
+# training, where the gate left striding almost unpaid but lifting a paw in place still paid in full, so it learned
+# to lift first and to stride late (stride pay at ~100k steps: walk10 5, walk09 22; lift the same, ~36).
+# With "all", striding keeps the same value relative to lifting at every heading.
+heading_gate_terms = "all"   # walk12 and walk14: "all". walk13: "move", so B was tested on its own
+# walk13, candidate B: pay per rad of heading error removed in one command, the same charged per rad added. It is added
+# after the penalty share, and over an episode it sums to (error at the start - error at the end), so wobbling cannot
+# earn it. 0 = off (walk01-walk12). Gait wobble moves the error ~0.8 deg per command, so 30 adds noise of ~0.4 per
+# command against ~3.9 earned; removing a 15 deg start offset pays ~8 per episode, a 39 deg veer costs ~20.
+heading_progress = 0.0       # walk13: 30. Off again for walk14
+combine = "multiply"         # "add" = plain subtraction, as in walk01-walk05
+penalty_scale = 2.0          # penalties adding up to 2.0 (per 1/30 s) leave 37% of the earnings; 0.3 leaves 86%
+track = 1.0                  # full marks only when exactly on target; 300 per 10 s episode at best
+track_speed = 0.06           # m/s. walk06 used 0.12 and reached 0.07 only by sliding. [ASSUMED] With the 18 deg
+                             # per command cap a paw can swing forward at about 0.28 m/s, and in a walk each paw
+                             # has a quarter of the cycle to do it, so real walking tops out near 0.07 m/s.
+                             # A trot (half the cycle per paw) could reach about 0.12.
+track_sigma = 0.04           # m/s; how forgiving "on target" is. Standing still scores 0.11 (walk06: 0.08)
+track_window_s = 1.0         # walk08: speed is averaged over one full cycle before it is compared to the
+                             # target. walk06/walk07 compared every 0.1 s command on its own, which punished
+                             # the natural surge and dip inside each step (walk06: 0.08 m/s +- 0.06).
+stride = 5.0                 # walk08: paid when a paw lands, for how far forward it was carried relative to
+                             # the body: (distance / stride_length)^2, at most 1. Four full strides a second
+                             # pay 20 per second, two thirds of what perfect speed tracking pays.
+stride_length = 0.06         # m = track_speed * the cycle time: one full stride at the target speed
+lift = 0.5                  # rhythm: paws lifted on their turn; full marks at lift_height through the middle of the turn
+lift_height = 0.012          # m
+plant = 1.0                  # rhythm: per paw that is in the air when it should be standing (a penalty)
+alive = 0.1
+heading = 1.0                # per rad^2: 20 deg off costs 0.12, 45 deg off costs 0.62
+yawrate = 2.0                # per (rad/s)^2: the nose swinging at 0.3 rad/s costs 0.18
+cross = 3.0                  # per m^2: 10 cm off the line costs 0.03, 30 cm costs 0.27 (the dog cannot see this one, so it is small)
+bob = 20.0                   # per (m/s)^2: bobbing 5 mm up and down three times a second costs about 0.09
+rock = 0.2                   # per (rad/s)^2. walk16: was 0.02 (Jon 2026-11-30: reward a level back)
+tilt = 30.0                  # per rad^2. walk16: was 3.0, which cost ~3% of the earnings at the 8.7 deg mean tilt of walk15; 30 costs ~30%
+roll_weight = 3.0            # walk17: roll counts 3x as much as pitch in the tilt term. Her failure on the floor is roll growing cycle by cycle (walk16 on carpet: -7, +6, -6, -14, -24, over)
+height = 5.0                 # per (fraction of standing height)^2: 20% too low costs 0.2
+slip = 2.0                   # per m/s per paw: two paws dragged along at 0.12 m/s cost 0.48
+contact = 1.0                # while anything but a paw is on the floor
+stance = 0.3                 # per (action unit)^2; 1 action unit = action_scale_deg
+fall = 5.0
+jerk = 0.1                   # per unit of squared action change, summed over 8 joints. walk16: was 0.02
+energy = 0.05                # per watt
+
+# Switched off for walk06, kept so they can be compared or turned back on:
+forward_velocity = 0.0       # the old "faster is better up to a cap" reward, per m/s (walk01-walk05 used 5.0)
+forward_velocity_cap = 0.25
+step = 0.0                   # the old pay-per-landing reward (walk02-walk05 used 1.0); a paw-lift objective
+                             # returns with the rhythm clock in walk07
+step_hop_cost = 0.5
+# These two still define what the logs count as a "real step" (at least half marks on both):
+step_length_target = 0.03    # m the paw is carried forward, relative to the body, while in the air
+step_clearance_target = 0.010  # m the paw is lifted off the floor
+step_min_air_s = 0.02        # a paw off the floor for less than this is contact flicker, not a lift
+
+[ppo]
+total_steps = 1000000        # walk04 used 600k; randomized physics is a harder problem
+n_envs = 8
+n_steps = 512                # per env, per update -> 4096 samples per update
+batch_size = 256
+n_epochs = 10
+learning_rate = 3e-4
+gamma = 0.99
+gae_lambda = 0.95
+clip_range = 0.2
+ent_coef = 0.0
+log_std_init = -1.0          # initial action noise std ~0.37, gentler than the default 1.0
+net_arch = [64, 64]
+seed = 1

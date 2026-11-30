@@ -6,6 +6,8 @@ The satellite serves, on its own WiFi address (satellite/xiao_sense):
   GET /stream  MJPEG (browsers only; the adapter polls /snap instead)
   GET /led     the mood light: ?r=&g=&b=&effect=off|solid|pulse|blink
                &periodMs=&brightness= sets it, no query reads it back
+  GET /wifi    WiFi slots 1/2 (Preferences-backed, survives a reflash):
+               ?slot=1|2&ssid=&password= stores one, no query reads both back
 
 The microphone does not go through here: it streams PCM to ears.py over UDP.
 Every call is short-timeout and records the last error instead of raising
@@ -68,6 +70,15 @@ class SatelliteClient:
                   "periodMs": max(100, min(60000, int(period_ms))),
                   "brightness": _byte(brightness)}
         return self._get("/led", params=params).json()
+
+    def wifi(self) -> dict:
+        return self._get("/wifi").json()
+
+    def set_wifi(self, slot: int, ssid: str, password: str) -> dict:
+        if slot not in (1, 2):
+            raise ValueError("slot must be 1 or 2")
+        params = {"slot": slot, "ssid": ssid, "password": password}
+        return self._get("/wifi", params=params).json()
 
     # -- reporting --
 

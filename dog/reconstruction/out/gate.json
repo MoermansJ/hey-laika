@@ -1,0 +1,154 @@
+{
+  "steps": [
+    {
+      "name": "environment and providers",
+      "ok": true,
+      "detail": "onnxruntime 1.24.4, providers ['DmlExecutionProvider', 'CPUExecutionProvider'], numpy 2.5.4",
+      "ms": 83.5
+    },
+    {
+      "name": "depth weights present",
+      "ok": true,
+      "detail": "depth-anything-v2-small.onnx (99 MB)",
+      "ms": 0.0
+    },
+    {
+      "name": "DPT preprocessing rule",
+      "ok": true,
+      "detail": "320x240 -> 518x392",
+      "ms": 0.0
+    },
+    {
+      "name": "inference on a photograph",
+      "ok": true,
+      "detail": "DmlExecutionProvider, 348.5 ms, bottom/top disparity 4.0/2.1",
+      "ms": 903.0
+    },
+    {
+      "name": "CPU fallback provider",
+      "ok": true,
+      "detail": "CPU path works, 443.5 ms",
+      "ms": 738.0
+    },
+    {
+      "name": "depth on known room geometry",
+      "ok": true,
+      "detail": "synthetic room: floor/wall disparity 3.8/0.3",
+      "ms": 232.0
+    },
+    {
+      "name": "disparity to point cloud",
+      "ok": true,
+      "detail": "5000 points, depth 0.4..5.68 m, 2.5% rejected, deterministic",
+      "ms": 17.0
+    },
+    {
+      "name": "point density setting",
+      "ok": true,
+      "detail": "point counts track the budget: [1000, 20000]",
+      "ms": 10.5
+    },
+    {
+      "name": "settings clamp instead of raising",
+      "ok": true,
+      "detail": "4 bad values clamped or refused, none raised",
+      "ms": 0.0
+    },
+    {
+      "name": "PLY written and readable",
+      "ok": true,
+      "detail": "gate.ply, 0.08 MB, header + 15 B per point",
+      "ms": 30.0
+    },
+    {
+      "name": "binary wire frame for the viewer",
+      "ok": true,
+      "detail": "5000 points in 0.08 MB binary",
+      "ms": 0.0
+    },
+    {
+      "name": "preview image",
+      "ok": true,
+      "detail": "gate.preview.png, frame beside depth map",
+      "ms": 39.0
+    },
+    {
+      "name": "capture path against a stub adapter",
+      "ok": true,
+      "detail": "23486 B through http://127.0.0.1:14563/api/robots/bittle-1/eyes/snap?fresh=1, 404 raises FrameError",
+      "ms": 622.3
+    },
+    {
+      "name": "sidecar endpoints",
+      "ok": true,
+      "detail": "7 routes, capture 638.4 ms on DmlExecutionProvider, PLY 0.05 MB",
+      "ms": 923.4
+    },
+    {
+      "name": "sidecar binds a real port",
+      "ok": true,
+      "detail": "bound and answered on http://127.0.0.1:14568/health",
+      "ms": 515.3
+    },
+    {
+      "name": "capture through the adapter (stubbed)",
+      "ok": true,
+      "detail": "capture over HTTP, then repointed to a second address without a restart",
+      "ms": 1209.5
+    },
+    {
+      "name": "adapter failure reported, not fatal",
+      "ok": true,
+      "detail": "dead adapter -> 502, lastError set, service still answering",
+      "ms": 2048.2
+    },
+    {
+      "name": "settings change the cloud",
+      "ok": true,
+      "detail": "confidence 0.05->0.35 keeps 74897->46723 px; hfov 40->100 widens 3.8->12.5 m; near/far bound the depth",
+      "ms": 32.5
+    },
+    {
+      "name": "depth model swapped at runtime",
+      "ok": true,
+      "detail": "small 255.8 ms -> small-fp16 319.7 ms, swapped through POST /settings",
+      "ms": 1424.7
+    },
+    {
+      "name": "optional capture loop",
+      "ok": true,
+      "detail": "off by default, armed at 0.5 s, stopped when set back to 0",
+      "ms": 4315.3
+    },
+    {
+      "name": "viewer page and vendored three.js",
+      "ok": true,
+      "detail": "viewer + three.js 654 KB vendored, models on disk: ['small', 'small-fp16']",
+      "ms": 40.5
+    },
+    {
+      "name": "cloud pushed over the websocket",
+      "ok": true,
+      "detail": "1500 points, 0.02 MB binary, pushed on capture",
+      "ms": 1032.8
+    },
+    {
+      "name": "documented CLI commands run",
+      "ok": true,
+      "detail": "depth_to_cloud.py: 4000 points on Dml, PLY + preview written",
+      "ms": 1391.6
+    },
+    {
+      "name": "model download is idempotent",
+      "ok": true,
+      "detail": "skip depth-anything-v2-small.onnx (already present, 96739 KB)",
+      "ms": 116.5
+    }
+  ],
+  "passed": 24,
+  "total": 24,
+  "excluded": [
+    "live frame from the dog through the adapter's cache"
+  ],
+  "exit": 0
+}

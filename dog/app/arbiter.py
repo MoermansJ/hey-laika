@@ -255,6 +255,25 @@ class Arbiter:
                         else:
                             status = "failed"
                             detail = f"step {index + 1} failed: {command}"
+                joints = (step or {}).get("joints")
+                if joints and not command:
+                    # A direct joint move [(index, angle), ...] (the walking policy's
+                    # 10 Hz targets). Same ownership, same failure handling as a skill.
+                    if step.get("readTilt"):
+                        # the move and a tilt read in one exchange; the reply lines go back to the generator
+                        sent, step["tiltLines"] = self.controller.move_joints_and_read(joints)
+                    else:
+                        sent = self.controller.move_joints(joints)
+                    self.last_motion_at = time.time()
+                    if not sent:
+                        logger.warning("Behavior %s joint move failed: %s",
+                                       behavior["name"], joints)
+                        self._feed_finish(entry, "failed")
+                        if generated:
+                            step["failed"] = True
+                        else:
+                            status = "failed"
+                            detail = f"step {index + 1} joint move failed"
                 if step and step.get("status"):
                     status, detail = step["status"], step.get("detail", "")
                 self._sleep(float((step or {}).get("settleS", 1.0)))

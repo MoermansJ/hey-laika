@@ -2,8 +2,8 @@
 
 The run log (behavior_store) records one row per SUBMISSION — a whole
 `navigate`, a whole `fruitfly_drive` — which is the wrong grain for watching
-her think. Fruitfly and Roaming each submit ONE long-running generator, so
-the individual decisions they act on (FORWARD, LEFT, a route's next burst)
+her think. Fruitfly and `navigate` each submit ONE long-running generator
+(manual or agent-driven), so the individual decisions they act on (FORWARD, LEFT, a route's next burst)
 never appeared anywhere at all: not in the queue, not in the run log, not in
 any API. This feed is that missing grain — the arbiter pushes an entry for
 every step it sends to the robot, tagged with the mode/subsystem that
@@ -33,9 +33,6 @@ _ID_ALPHABET = string.ascii_lowercase + string.digits
 # flat "EVENT" on every binding-driven behavior.
 CAUSE_TAGS = {
     "fruitfly": "FRUITFLY",
-    "nav.target": "ROAMING",
-    "nav.sweep": "ROAMING",
-    "nav.override": "ROAMING",
     "nav.error": "SAFETY",
     "mode": "MODE",
     "manual": "MANUAL",

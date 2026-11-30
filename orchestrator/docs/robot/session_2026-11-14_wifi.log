@@ -1,0 +1,697 @@
+
+===== 2026-11-14 14:32:52 wifi timing =====
+   19656.068  > ?
+   19656.071 <  {"type":"connected","clientId":"0"}
+   19656.076 <  {"type":"response","taskId":"1794663172399-1","status":"running"}
+   19656.078 <  {"type":"response","taskId":"1794663172399-1","status":"running"}
+   19656.147 <  {"type":"response","taskId":"1794663172399-1","status":"completed","results":["Bittle X\r\nB10_251121\r\nhey-laika-A2\r\n?\r\n"]}
+   19656.147  > P
+   19656.161 <  {"type":"response","taskId":"1794663172479-2","status":"running"}
+   19656.164 <  {"type":"response","taskId":"1794663172479-2","status":"running"}
+   19656.167 <  {"type":"response","taskId":"1794663172479-2","status":"completed","results":["Voltage: 7.70 V\r\nP\r\n"]}
+   19656.167  > gb
+   19656.174 <  {"type":"response","taskId":"1794663172499-3","status":"running"}
+   19656.176 <  {"type":"response","taskId":"1794663172499-3","status":"running"}
+   19656.178 <  {"type":"response","taskId":"1794663172499-3","status":"completed","results":["g\r\ng\r\n"]}
+   19656.178  > i 8 30 9 30 10 30 11 30 12 30 13 30 14 30 15 30
+   19656.262 <  {"type":"response","taskId":"1794663172510-4","status":"running"}
+   19656.265 <  {"type":"response","taskId":"1794663172510-4","status":"running"}
+   19656.276 <  {"type":"response","taskId":"1794663172510-4","status":"completed","results":["i\r\n"]}
+   19657.276  > gp
+   19657.276 <  {"type":"event_rssi","rssi":-60,"ssid":"<redacted>","timestamp":2396919}
+   19657.387 <  {"type":"response","taskId":"1794663173608-5","status":"running"}
+   19657.389 <  {"type":"response","taskId":"1794663173608-5","status":"running"}
+   19657.392 <  {"type":"response","taskId":"1794663173608-5","status":"completed","results":["ICM: -0.03 -0.32 10.07 -474.4   -0.1   -1.9\tg\r\n"]}
+   19657.392  > gp
+   19657.400 <  {"type":"response","taskId":"1794663173724-6","status":"running"}
+   19657.403 <  {"type":"response","taskId":"1794663173724-6","status":"running"}
+   19657.408 <  {"type":"response","taskId":"1794663173724-6","status":"completed","results":["g\r\n"]}
+   19657.408  > gp
+   19657.478 <  {"type":"response","taskId":"1794663173740-7","status":"running"}
+   19657.479 <  {"type":"response","taskId":"1794663173740-7","status":"running"}
+   19657.479 <  {"type":"response","taskId":"1794663173740-7","status":"completed","results":["g\r\n"]}
+   19657.479  > gp
+   19657.485 <  {"type":"response","taskId":"1794663173811-8","status":"running"}
+   19657.487 <  {"type":"response","taskId":"1794663173811-8","status":"running"}
+   19657.490 <  {"type":"response","taskId":"1794663173811-8","status":"completed","results":["g\r\n"]}
+   19657.490  > gp
+   19657.497 <  {"type":"response","taskId":"1794663173822-9","status":"running"}
+   19657.499 <  {"type":"response","taskId":"1794663173822-9","status":"running"}
+   19657.506 <  {"type":"response","taskId":"1794663173822-9","status":"completed","results":["g\r\n"]}
+   19657.506  > gp
+   19657.512 <  {"type":"response","taskId":"1794663173838-10","status":"running"}
+   19657.581 <  {"type":"response","taskId":"1794663173838-10","status":"running"}
+   19657.581 <  {"type":"response","taskId":"1794663173838-10","status":"completed","results":["g\r\n"]}
+   19657.581  > gp
+   19657.588 <  {"type":"response","taskId":"1794663173913-11","status":"running"}
+   19657.590 <  {"type":"response","taskId":"1794663173913-11","status":"running"}
+   19657.595 <  {"type":"response","taskId":"1794663173913-11","status":"completed","results":["ICM: -0.02 -0.35 10.06 -474.4   -0.1   -2.0\tg\r\n"]}
+   19657.595  > gp
+   19657.601 <  {"type":"response","taskId":"1794663173927-12","status":"running"}
+   19657.603 <  {"type":"response","taskId":"1794663173927-12","status":"running"}
+   19657.605 <  {"type":"response","taskId":"1794663173927-12","status":"completed","results":["g\r\n"]}
+   19657.605  > gp
+   19657.612 <  {"type":"response","taskId":"1794663173937-13","status":"running"}
+   19657.614 <  {"type":"response","taskId":"1794663173937-13","status":"running"}
+   19657.684 <  {"type":"response","taskId":"1794663173937-13","status":"completed","results":["g\r\n"]}
+   19657.684  > gp
+   19657.684 <  {"type":"event_rssi","rssi":-55,"ssid":"<redacted>","timestamp":2397921}
+   19657.689 <  {"type":"response","taskId":"1794663174016-14","status":"running"}
+   19657.692 <  {"type":"response","taskId":"1794663174016-14","status":"running"}
+   19657.695 <  {"type":"response","taskId":"1794663174016-14","status":"completed","results":["g\r\n"]}
+   19657.695  > gp
+   19657.703 <  {"type":"response","taskId":"1794663174027-15","status":"running"}
+   19657.706 <  {"type":"response","taskId":"1794663174027-15","status":"running"}
+   19657.708 <  {"type":"response","taskId":"1794663174027-15","status":"completed","results":["g\r\n"]}
+   19657.708  > gp
+   19657.715 <  {"type":"response","taskId":"1794663174040-16","status":"running"}
+   19657.717 <  {"type":"response","taskId":"1794663174040-16","status":"running"}
+   19657.786 <  {"type":"response","taskId":"1794663174040-16","status":"completed","results":["g\r\n"]}
+   19657.786  > gp
+   19657.792 <  {"type":"response","taskId":"1794663174117-17","status":"running"}
+   19657.794 <  {"type":"response","taskId":"1794663174117-17","status":"running"}
+   19657.798 <  {"type":"response","taskId":"1794663174117-17","status":"completed","results":["ICM: -0.05 -0.33 10.05 -474.4   -0.2   -1.9\tg\r\n"]}
+   19657.798  > gp
+   19657.805 <  {"type":"response","taskId":"1794663174130-18","status":"running"}
+   19657.807 <  {"type":"response","taskId":"1794663174130-18","status":"running"}
+   19657.810 <  {"type":"response","taskId":"1794663174130-18","status":"completed","results":["g\r\n"]}
+   19657.810  > gp
+   19657.817 <  {"type":"response","taskId":"1794663174142-19","status":"running"}
+   19657.819 <  {"type":"response","taskId":"1794663174142-19","status":"running"}
+   19657.888 <  {"type":"response","taskId":"1794663174142-19","status":"completed","results":["g\r\n"]}
+   19657.888  > gp
+   19657.894 <  {"type":"response","taskId":"1794663174220-20","status":"running"}
+   19657.896 <  {"type":"response","taskId":"1794663174220-20","status":"running"}
+   19657.900 <  {"type":"response","taskId":"1794663174220-20","status":"completed","results":["g\r\n"]}
+   19657.900  > gp
+   19657.906 <  {"type":"response","taskId":"1794663174232-21","status":"running"}
+   19657.909 <  {"type":"response","taskId":"1794663174232-21","status":"running"}
+   19657.912 <  {"type":"response","taskId":"1794663174232-21","status":"completed","results":["g\r\n"]}
+   19657.912  > gp
+   19657.919 <  {"type":"response","taskId":"1794663174244-22","status":"running"}
+   19657.921 <  {"type":"response","taskId":"1794663174244-22","status":"running"}
+   19657.923 <  {"type":"response","taskId":"1794663174244-22","status":"completed","results":["g\r\n"]}
+   19657.923  > gp
+   19657.996 <  {"type":"response","taskId":"1794663174255-23","status":"running"}
+   19657.999 <  {"type":"response","taskId":"1794663174255-23","status":"running"}
+   19658.002 <  {"type":"response","taskId":"1794663174255-23","status":"completed","results":["ICM: -0.02 -0.33 10.11 -474.4   -0.3   -1.8\tg\r\n"]}
+   19658.002  > gp
+   19658.008 <  {"type":"response","taskId":"1794663174334-24","status":"running"}
+   19658.011 <  {"type":"response","taskId":"1794663174334-24","status":"running"}
+   19658.092 <  {"type":"response","taskId":"1794663174334-24","status":"completed","results":["g\r\n"]}
+   19658.092  > gp
+   19658.101 <  {"type":"response","taskId":"1794663174424-25","status":"running"}
+   19658.102 <  {"type":"response","taskId":"1794663174424-25","status":"running"}
+   19658.104 <  {"type":"response","taskId":"1794663174424-25","status":"completed","results":["g\r\n"]}
+   19658.104  > gp
+   19658.111 <  {"type":"response","taskId":"1794663174436-26","status":"running"}
+   19658.114 <  {"type":"response","taskId":"1794663174436-26","status":"running"}
+   19658.116 <  {"type":"response","taskId":"1794663174436-26","status":"completed","results":["g\r\n"]}
+   19658.116  > gp
+   19658.124 <  {"type":"response","taskId":"1794663174448-27","status":"running"}
+   19658.126 <  {"type":"response","taskId":"1794663174448-27","status":"running"}
+   19658.196 <  {"type":"response","taskId":"1794663174448-27","status":"completed","results":["g\r\n"]}
+   19658.196  > gp
+   19658.205 <  {"type":"response","taskId":"1794663174528-28","status":"running"}
+   19658.208 <  {"type":"response","taskId":"1794663174528-28","status":"running"}
+   19658.211 <  {"type":"response","taskId":"1794663174528-28","status":"completed","results":["ICM: -0.02 -0.34 10.06 -474.4   -0.4   -1.8\tg\r\n"]}
+   19658.211  > gp
+   19658.219 <  {"type":"response","taskId":"1794663174543-29","status":"running"}
+   19658.222 <  {"type":"response","taskId":"1794663174543-29","status":"running"}
+   19658.224 <  {"type":"response","taskId":"1794663174543-29","status":"completed","results":["g\r\n"]}
+   19658.224  > i 8 30 9 30 10 30 11 30 12 30 13 30 14 30 15 30
+   19658.297 <  {"type":"response","taskId":"1794663174556-30","status":"running"}
+   19658.298 <  {"type":"response","taskId":"1794663174556-30","status":"running"}
+   19658.298 <  {"type":"response","taskId":"1794663174556-30","status":"completed","results":["i\r\n"]}
+   19658.298  > i 8 30 9 30 10 30 11 30 12 30 13 30 14 30 15 30
+   19658.305 <  {"type":"response","taskId":"1794663174630-31","status":"running"}
+   19658.308 <  {"type":"response","taskId":"1794663174630-31","status":"running"}
+   19658.318 <  {"type":"response","taskId":"1794663174630-31","status":"completed","results":["i\r\n"]}
+   19658.318  > i 8 30 9 30 10 30 11 30 12 30 13 30 14 30 15 30
+   19658.327 <  {"type":"response","taskId":"1794663174650-32","status":"running"}
+   19658.329 <  {"type":"response","taskId":"1794663174650-32","status":"running"}
+   19658.400 <  {"type":"response","taskId":"1794663174650-32","status":"completed","results":["i\r\n"]}
+   19658.401  > i 8 30 9 30 10 30 11 30 12 30 13 30 14 30 15 30
+   19658.407 <  {"type":"response","taskId":"1794663174732-33","status":"running"}
+   19658.412 <  {"type":"response","taskId":"1794663174732-33","status":"running"}
+   19658.419 <  {"type":"response","taskId":"1794663174732-33","status":"completed","results":["i\r\n"]}
+   19658.419  > i 8 30 9 30 10 30 11 30 12 30 13 30 14 30 15 30
+   19658.425 <  {"type":"response","taskId":"1794663174751-34","status":"running"}
+   19658.427 <  {"type":"response","taskId":"1794663174751-34","status":"running"}
+   19658.503 <  {"type":"response","taskId":"1794663174751-34","status":"completed","results":["i\r\n"]}
+   19658.503  > i 8 30 9 30 10 30 11 30 12 30 13 30 14 30 15 30
+   19658.510 <  {"type":"response","taskId":"1794663174835-35","status":"running"}
+   19658.512 <  {"type":"response","taskId":"1794663174835-35","status":"running"}
+   19658.522 <  {"type":"response","taskId":"1794663174835-35","status":"completed","results":["i\r\n"]}
+   19658.522  > i 8 30 9 30 10 30 11 30 12 30 13 30 14 30 15 30
+   19658.528 <  {"type":"response","taskId":"1794663174854-36","status":"running"}
+   19658.531 <  {"type":"response","taskId":"1794663174854-36","status":"running"}
+   19658.605 <  {"type":"response","taskId":"1794663174854-36","status":"completed","results":["i\r\n"]}
+   19658.605  > i 8 30 9 30 10 30 11 30 12 30 13 30 14 30 15 30
+   19658.611 <  {"type":"response","taskId":"1794663174936-37","status":"running"}
+   19658.613 <  {"type":"response","taskId":"1794663174936-37","status":"running"}
+   19658.624 <  {"type":"response","taskId":"1794663174936-37","status":"completed","results":["i\r\n"]}
+   19658.624  > i 8 30 9 30 10 30 11 30 12 30 13 30 14 30 15 30
+   19658.629 <  {"type":"response","taskId":"1794663174956-38","status":"running"}
+   19658.632 <  {"type":"response","taskId":"1794663174956-38","status":"running"}
+   19658.707 <  {"type":"response","taskId":"1794663174956-38","status":"completed","results":["i\r\n"]}
+   19658.707  > i 8 30 9 30 10 30 11 30 12 30 13 30 14 30 15 30
+   19658.707 <  {"type":"event_rssi","rssi":-57,"ssid":"<redacted>","timestamp":2398922}
+   19658.714 <  {"type":"response","taskId":"1794663175039-39","status":"running"}
+   19658.716 <  {"type":"response","taskId":"1794663175039-39","status":"running"}
+   19658.727 <  {"type":"response","taskId":"1794663175039-39","status":"completed","results":["i\r\n"]}
+   19658.727  > i 8 35 9 35 10 35 11 35 12 35 13 35 14 35 15 35
+   19658.734 <  {"type":"response","taskId":"1794663175059-40","status":"running"}
+   19658.736 <  {"type":"response","taskId":"1794663175059-40","status":"running"}
+   19658.814 <  {"type":"response","taskId":"1794663175059-40","status":"completed","results":["i\r\n"]}
+   19658.814  > i 8 30 9 30 10 30 11 30 12 30 13 30 14 30 15 30
+   19658.821 <  {"type":"response","taskId":"1794663175145-41","status":"running"}
+   19658.835 <  {"type":"response","taskId":"1794663175145-41","status":"running"}
+   19658.912 <  {"type":"response","taskId":"1794663175145-41","status":"completed","results":["i\r\n"]}
+   19658.912  > i 8 35 9 35 10 35 11 35 12 35 13 35 14 35 15 35
+   19658.918 <  {"type":"response","taskId":"1794663175244-42","status":"running"}
+   19658.921 <  {"type":"response","taskId":"1794663175244-42","status":"running"}
+   19659.014 <  {"type":"response","taskId":"1794663175244-42","status":"completed","results":["i\r\n"]}
+   19659.014  > i 8 30 9 30 10 30 11 30 12 30 13 30 14 30 15 30
+   19659.021 <  {"type":"response","taskId":"1794663175346-43","status":"running"}
+   19659.023 <  {"type":"response","taskId":"1794663175346-43","status":"running"}
+   19659.117 <  {"type":"response","taskId":"1794663175346-43","status":"completed","results":["i\r\n"]}
+   19659.117  > i 8 35 9 35 10 35 11 35 12 35 13 35 14 35 15 35
+   19659.123 <  {"type":"response","taskId":"1794663175448-44","status":"running"}
+   19659.125 <  {"type":"response","taskId":"1794663175448-44","status":"running"}
+   19659.219 <  {"type":"response","taskId":"1794663175448-44","status":"completed","results":["i\r\n"]}
+   19659.219  > i 8 30 9 30 10 30 11 30 12 30 13 30 14 30 15 30
+   19659.227 <  {"type":"response","taskId":"1794663175551-45","status":"running"}
+   19659.228 <  {"type":"response","taskId":"1794663175551-45","status":"running"}
+   19659.332 <  {"type":"response","taskId":"1794663175551-45","status":"completed","results":["i\r\n"]}
+   19659.332  > i 8 35 9 35 10 35 11 35 12 35 13 35 14 35 15 35
+   19659.339 <  {"type":"response","taskId":"1794663175664-46","status":"running"}
+   19659.344 <  {"type":"response","taskId":"1794663175664-46","status":"running"}
+   19659.426 <  {"type":"response","taskId":"1794663175664-46","status":"completed","results":["i\r\n"]}
+   19659.426  > i 8 30 9 30 10 30 11 30 12 30 13 30 14 30 15 30
+   19659.436 <  {"type":"response","taskId":"1794663175757-47","status":"running"}
+   19659.437 <  {"type":"response","taskId":"1794663175757-47","status":"running"}
+   19659.527 <  {"type":"response","taskId":"1794663175757-47","status":"completed","results":["i\r\n"]}
+   19659.527  > i 8 35 9 35 10 35 11 35 12 35 13 35 14 35 15 35
+   19659.533 <  {"type":"response","taskId":"1794663175859-48","status":"running"}
+   19659.535 <  {"type":"response","taskId":"1794663175859-48","status":"running"}
+   19659.629 <  {"type":"response","taskId":"1794663175859-48","status":"completed","results":["i\r\n"]}
+   19659.629  > i 8 30 9 30 10 30 11 30 12 30 13 30 14 30 15 30
+   19659.635 <  {"type":"response","taskId":"1794663175961-49","status":"running"}
+   19659.637 <  {"type":"response","taskId":"1794663175961-49","status":"running"}
+   19659.731 <  {"type":"response","taskId":"1794663175961-49","status":"completed","results":["i\r\n"]}
+   19659.731  > i 8 35 9 35 10 35 11 35 12 35 13 35 14 35 15 35
+   19659.731 <  {"type":"event_rssi","rssi":-59,"ssid":"<redacted>","timestamp":2399944}
+   19659.738 <  {"type":"response","taskId":"1794663176063-50","status":"running"}
+   19659.741 <  {"type":"response","taskId":"1794663176063-50","status":"running"}
+   19659.835 <  {"type":"response","taskId":"1794663176063-50","status":"completed","results":["i\r\n"]}
+   19659.835  > i 8 30 9 30 10 30 11 30 12 30 13 30 14 30 15 30
+   19659.847 <  {"type":"response","taskId":"1794663176167-51","status":"running"}
+   19659.849 <  {"type":"response","taskId":"1794663176167-51","status":"running"}
+   19659.936 <  {"type":"response","taskId":"1794663176167-51","status":"completed","results":["i\r\n"]}
+   19659.936  > i 8 35 9 35 10 35 11 35 12 35 13 35 14 35 15 35
+   19659.942 <  {"type":"response","taskId":"1794663176268-52","status":"running"}
+   19659.944 <  {"type":"response","taskId":"1794663176268-52","status":"running"}
+   19660.039 <  {"type":"response","taskId":"1794663176268-52","status":"completed","results":["i\r\n"]}
+   19660.039  > i 8 30 9 30 10 30 11 30 12 30 13 30 14 30 15 30
+   19660.047 <  {"type":"response","taskId":"1794663176371-53","status":"running"}
+   19660.048 <  {"type":"response","taskId":"1794663176371-53","status":"running"}
+   19660.140 <  {"type":"response","taskId":"1794663176371-53","status":"completed","results":["i\r\n"]}
+   19660.140  > i 8 35 9 35 10 35 11 35 12 35 13 35 14 35 15 35
+   19660.155 <  {"type":"response","taskId":"1794663176472-54","status":"running"}
+   19660.156 <  {"type":"response","taskId":"1794663176472-54","status":"running"}
+   19660.243 <  {"type":"response","taskId":"1794663176472-54","status":"completed","results":["i\r\n"]}
+   19660.243  > i 8 30 9 30 10 30 11 30 12 30 13 30 14 30 15 30
+   19660.250 <  {"type":"response","taskId":"1794663176575-55","status":"running"}
+   19660.252 <  {"type":"response","taskId":"1794663176575-55","status":"running"}
+   19660.345 <  {"type":"response","taskId":"1794663176575-55","status":"completed","results":["i\r\n"]}
+   19660.345  > i 8 40 9 40 10 40 11 40 12 40 13 40 14 40 15 40
+   19660.352 <  {"type":"response","taskId":"1794663176677-56","status":"running"}
+   19660.354 <  {"type":"response","taskId":"1794663176677-56","status":"running"}
+   19660.448 <  {"type":"response","taskId":"1794663176677-56","status":"completed","results":["i\r\n"]}
+   19660.448  > i 8 30 9 30 10 30 11 30 12 30 13 30 14 30 15 30
+   19660.454 <  {"type":"response","taskId":"1794663176780-57","status":"running"}
+   19660.457 <  {"type":"response","taskId":"1794663176780-57","status":"running"}
+   19660.551 <  {"type":"response","taskId":"1794663176780-57","status":"completed","results":["i\r\n"]}
+   19660.551  > i 8 40 9 40 10 40 11 40 12 40 13 40 14 40 15 40
+   19660.559 <  {"type":"response","taskId":"1794663176883-58","status":"running"}
+   19660.561 <  {"type":"response","taskId":"1794663176883-58","status":"running"}
+   19660.653 <  {"type":"response","taskId":"1794663176883-58","status":"completed","results":["i\r\n"]}
+   19660.653  > i 8 30 9 30 10 30 11 30 12 30 13 30 14 30 15 30
+   19660.659 <  {"type":"response","taskId":"1794663176984-59","status":"running"}
+   19660.661 <  {"type":"response","taskId":"1794663176984-59","status":"running"}
+   19660.756 <  {"type":"response","taskId":"1794663176984-59","status":"completed","results":["i\r\n"]}
+   19660.756  > i 8 40 9 40 10 40 11 40 12 40 13 40 14 40 15 40
+   19660.756 <  {"type":"event_rssi","rssi":-56,"ssid":"<redacted>","timestamp":2400984}
+   19660.765 <  {"type":"response","taskId":"1794663177088-60","status":"running"}
+   19660.768 <  {"type":"response","taskId":"1794663177088-60","status":"running"}
+   19660.862 <  {"type":"response","taskId":"1794663177088-60","status":"completed","results":["i\r\n"]}
+   19660.862  > i 8 30 9 30 10 30 11 30 12 30 13 30 14 30 15 30
+   19660.874 <  {"type":"response","taskId":"1794663177194-61","status":"running"}
+   19660.877 <  {"type":"response","taskId":"1794663177194-61","status":"running"}
+   19660.960 <  {"type":"response","taskId":"1794663177194-61","status":"completed","results":["i\r\n"]}
+   19660.960  > i 8 40 9 40 10 40 11 40 12 40 13 40 14 40 15 40
+   19660.967 <  {"type":"response","taskId":"1794663177292-62","status":"running"}
+   19660.969 <  {"type":"response","taskId":"1794663177292-62","status":"running"}
+   19661.062 <  {"type":"response","taskId":"1794663177292-62","status":"completed","results":["i\r\n"]}
+   19661.062  > i 8 30 9 30 10 30 11 30 12 30 13 30 14 30 15 30
+   19661.069 <  {"type":"response","taskId":"1794663177394-63","status":"running"}
+   19661.071 <  {"type":"response","taskId":"1794663177394-63","status":"running"}
+   19661.165 <  {"type":"response","taskId":"1794663177394-63","status":"completed","results":["i\r\n"]}
+   19661.165  > i 8 40 9 40 10 40 11 40 12 40 13 40 14 40 15 40
+   19661.171 <  {"type":"response","taskId":"1794663177496-64","status":"running"}
+   19661.173 <  {"type":"response","taskId":"1794663177496-64","status":"running"}
+   19661.268 <  {"type":"response","taskId":"1794663177496-64","status":"completed","results":["i\r\n"]}
+   19661.268  > i 8 30 9 30 10 30 11 30 12 30 13 30 14 30 15 30
+   19661.278 <  {"type":"response","taskId":"1794663177599-65","status":"running"}
+   19661.280 <  {"type":"response","taskId":"1794663177599-65","status":"running"}
+   19661.369 <  {"type":"response","taskId":"1794663177599-65","status":"completed","results":["i\r\n"]}
+   19661.369  > i 8 40 9 40 10 40 11 40 12 40 13 40 14 40 15 40
+   19661.376 <  {"type":"response","taskId":"1794663177701-66","status":"running"}
+   19661.378 <  {"type":"response","taskId":"1794663177701-66","status":"running"}
+   19661.472 <  {"type":"response","taskId":"1794663177701-66","status":"completed","results":["i\r\n"]}
+   19661.472  > i 8 30 9 30 10 30 11 30 12 30 13 30 14 30 15 30
+   19661.478 <  {"type":"response","taskId":"1794663177804-67","status":"running"}
+   19661.480 <  {"type":"response","taskId":"1794663177804-67","status":"running"}
+   19661.574 <  {"type":"response","taskId":"1794663177804-67","status":"completed","results":["i\r\n"]}
+   19661.574  > i 8 48 9 48 10 48 11 48 12 48 13 48 14 48 15 48
+   19661.581 <  {"type":"response","taskId":"1794663177906-68","status":"running"}
+   19661.583 <  {"type":"response","taskId":"1794663177906-68","status":"running"}
+   19661.677 <  {"type":"response","taskId":"1794663177906-68","status":"completed","results":["i\r\n"]}
+   19661.677  > i 8 30 9 30 10 30 11 30 12 30 13 30 14 30 15 30
+   19661.683 <  {"type":"response","taskId":"1794663178009-69","status":"running"}
+   19661.685 <  {"type":"response","taskId":"1794663178009-69","status":"running"}
+   19661.779 <  {"type":"response","taskId":"1794663178009-69","status":"completed","results":["i\r\n"]}
+   19661.779  > i 8 48 9 48 10 48 11 48 12 48 13 48 14 48 15 48
+   19661.779 <  {"type":"event_rssi","rssi":-55,"ssid":"<redacted>","timestamp":2402040}
+   19661.791 <  {"type":"response","taskId":"1794663178111-70","status":"running"}
+   19661.791 <  {"type":"response","taskId":"1794663178111-70","status":"running"}
+   19661.882 <  {"type":"response","taskId":"1794663178111-70","status":"completed","results":["i\r\n"]}
+   19661.882  > i 8 30 9 30 10 30 11 30 12 30 13 30 14 30 15 30
+   19661.891 <  {"type":"response","taskId":"1794663178214-71","status":"running"}
+   19661.904 <  {"type":"response","taskId":"1794663178214-71","status":"running"}
+   19661.984 <  {"type":"response","taskId":"1794663178214-71","status":"completed","results":["i\r\n"]}
+   19661.984  > i 8 48 9 48 10 48 11 48 12 48 13 48 14 48 15 48
+   19662.394 <  {"type":"response","taskId":"1794663178316-72","status":"running"}
+   19662.395 <  {"type":"response","taskId":"1794663178316-72","status":"running"}
+   19662.496 <  {"type":"response","taskId":"1794663178316-72","status":"completed","results":["i\r\n"]}
+   19662.496  > i 8 30 9 30 10 30 11 30 12 30 13 30 14 30 15 30
+   19662.512 <  {"type":"response","taskId":"1794663178827-73","status":"running"}
+   19662.515 <  {"type":"response","taskId":"1794663178827-73","status":"running"}
+   19662.599 <  {"type":"response","taskId":"1794663178827-73","status":"completed","results":["i\r\n"]}
+   19662.599  > i 8 48 9 48 10 48 11 48 12 48 13 48 14 48 15 48
+   19662.605 <  {"type":"response","taskId":"1794663178931-74","status":"running"}
+   19662.607 <  {"type":"response","taskId":"1794663178931-74","status":"running"}
+   19662.701 <  {"type":"response","taskId":"1794663178931-74","status":"completed","results":["i\r\n"]}
+   19662.701  > i 8 30 9 30 10 30 11 30 12 30 13 30 14 30 15 30
+   19662.714 <  {"type":"response","taskId":"1794663179032-75","status":"running"}
+   19662.727 <  {"type":"response","taskId":"1794663179032-75","status":"running"}
+   19662.803 <  {"type":"response","taskId":"1794663179032-75","status":"completed","results":["i\r\n"]}
+   19662.803  > i 8 48 9 48 10 48 11 48 12 48 13 48 14 48 15 48
+   19662.803 <  {"type":"event_rssi","rssi":-59,"ssid":"<redacted>","timestamp":2403070}
+   19662.809 <  {"type":"response","taskId":"1794663179134-76","status":"running"}
+   19662.812 <  {"type":"response","taskId":"1794663179134-76","status":"running"}
+   19662.906 <  {"type":"response","taskId":"1794663179134-76","status":"completed","results":["i\r\n"]}
+   19662.906  > i 8 30 9 30 10 30 11 30 12 30 13 30 14 30 15 30
+   19662.915 <  {"type":"response","taskId":"1794663179238-77","status":"running"}
+   19662.921 <  {"type":"response","taskId":"1794663179238-77","status":"running"}
+   19663.008 <  {"type":"response","taskId":"1794663179238-77","status":"completed","results":["i\r\n"]}
+   19663.008  > i 8 48 9 48 10 48 11 48 12 48 13 48 14 48 15 48
+   19663.014 <  {"type":"response","taskId":"1794663179340-78","status":"running"}
+   19663.016 <  {"type":"response","taskId":"1794663179340-78","status":"running"}
+   19663.111 <  {"type":"response","taskId":"1794663179340-78","status":"completed","results":["i\r\n"]}
+   19663.111  > i 8 30 9 30 10 30 11 30 12 30 13 30 14 30 15 30
+   19663.120 <  {"type":"response","taskId":"1794663179443-79","status":"running"}
+   19663.121 <  {"type":"response","taskId":"1794663179443-79","status":"running"}
+   19663.213 <  {"type":"response","taskId":"1794663179443-79","status":"completed","results":["i\r\n"]}
+   19663.213  > i 8 70 9 70 10 70 11 70 12 70 13 70 14 70 15 70
+   19663.219 <  {"type":"response","taskId":"1794663179544-80","status":"running"}
+   19663.221 <  {"type":"response","taskId":"1794663179544-80","status":"running"}
+   19663.417 <  {"type":"response","taskId":"1794663179544-80","status":"completed","results":["i\r\n"]}
+   19663.417  > i 8 30 9 30 10 30 11 30 12 30 13 30 14 30 15 30
+   19663.424 <  {"type":"response","taskId":"1794663179749-81","status":"running"}
+   19663.426 <  {"type":"response","taskId":"1794663179749-81","status":"running"}
+   19663.622 <  {"type":"response","taskId":"1794663179749-81","status":"completed","results":["i\r\n"]}
+   19663.622  > i 8 70 9 70 10 70 11 70 12 70 13 70 14 70 15 70
+   19663.629 <  {"type":"response","taskId":"1794663179954-82","status":"running"}
+   19663.632 <  {"type":"response","taskId":"1794663179954-82","status":"running"}
+   19663.828 <  {"type":"response","taskId":"1794663179954-82","status":"completed","results":["i\r\n"]}
+   19663.828  > i 8 30 9 30 10 30 11 30 12 30 13 30 14 30 15 30
+   19663.828 <  {"type":"event_rssi","rssi":-56,"ssid":"<redacted>","timestamp":2404074}
+   19663.834 <  {"type":"response","taskId":"1794663180159-83","status":"running"}
+   19663.837 <  {"type":"response","taskId":"1794663180159-83","status":"running"}
+   19664.032 <  {"type":"response","taskId":"1794663180159-83","status":"completed","results":["i\r\n"]}
+   19664.032  > i 8 70 9 70 10 70 11 70 12 70 13 70 14 70 15 70
+   19664.045 <  {"type":"response","taskId":"1794663180364-84","status":"running"}
+   19664.046 <  {"type":"response","taskId":"1794663180364-84","status":"running"}
+   19664.237 <  {"type":"response","taskId":"1794663180364-84","status":"completed","results":["i\r\n"]}
+   19664.237  > i 8 30 9 30 10 30 11 30 12 30 13 30 14 30 15 30
+   19664.243 <  {"type":"response","taskId":"1794663180569-85","status":"running"}
+   19664.247 <  {"type":"response","taskId":"1794663180569-85","status":"running"}
+   19664.441 <  {"type":"response","taskId":"1794663180569-85","status":"completed","results":["i\r\n"]}
+   19664.441  > i 8 70 9 70 10 70 11 70 12 70 13 70 14 70 15 70
+   19664.448 <  {"type":"response","taskId":"1794663180773-86","status":"running"}
+   19664.450 <  {"type":"response","taskId":"1794663180773-86","status":"running"}
+   19664.646 <  {"type":"response","taskId":"1794663180773-86","status":"completed","results":["i\r\n"]}
+   19664.646  > i 8 30 9 30 10 30 11 30 12 30 13 30 14 30 15 30
+   19664.653 <  {"type":"response","taskId":"1794663180978-87","status":"running"}
+   19664.655 <  {"type":"response","taskId":"1794663180978-87","status":"running"}
+   19664.851 <  {"type":"response","taskId":"1794663180978-87","status":"completed","results":["i\r\n"]}
+   19664.851  > i 8 30 9 30 10 30 11 30 12 30 13 30 14 30 15 30
+   19664.851 <  {"type":"event_rssi","rssi":-59,"ssid":"<redacted>","timestamp":2405096}
+   19664.858 <  {"type":"response","taskId":"1794663181183-88","status":"running"}
+   19664.860 <  {"type":"response","taskId":"1794663181183-88","status":"running"}
+   19664.870 <  {"type":"response","taskId":"1794663181183-88","status":"completed","results":["i\r\n"]}
+   19664.870  > gp
+   19664.880 <  {"type":"response","taskId":"1794663181202-89","status":"running"}
+   19664.882 <  {"type":"response","taskId":"1794663181202-89","status":"running"}
+   19664.885 <  {"type":"response","taskId":"1794663181202-89","status":"completed","results":["ICM:  0.24 -0.40 10.13 -474.4    0.3   -2.0\tg\r\n"]}
+   19664.885  > i 8 35 9 35 10 35 11 35 12 35 13 35 14 35 15 35
+   19664.959 <  {"type":"response","taskId":"1794663181217-90","status":"running"}
+   19664.962 <  {"type":"response","taskId":"1794663181217-90","status":"running"}
+   19665.056 <  {"type":"response","taskId":"1794663181217-90","status":"completed","results":["i\r\n"]}
+   19665.056  > gp
+   19665.062 <  {"type":"response","taskId":"1794663181388-91","status":"running"}
+   19665.064 <  {"type":"response","taskId":"1794663181388-91","status":"running"}
+   19665.067 <  {"type":"response","taskId":"1794663181388-91","status":"completed","results":["g\r\n"]}
+   19665.067  > i 8 30 9 30 10 30 11 30 12 30 13 30 14 30 15 30
+   19665.072 <  {"type":"response","taskId":"1794663181398-92","status":"running"}
+   19665.074 <  {"type":"response","taskId":"1794663181398-92","status":"running"}
+   19665.158 <  {"type":"response","taskId":"1794663181398-92","status":"completed","results":["i\r\n"]}
+   19665.158  > gp
+   19665.165 <  {"type":"response","taskId":"1794663181490-93","status":"running"}
+   19665.167 <  {"type":"response","taskId":"1794663181490-93","status":"running"}
+   19665.170 <  {"type":"response","taskId":"1794663181490-93","status":"completed","results":["ICM:  1.01 -0.37 10.12 -474.4   -1.4   -1.7\tg\r\n"]}
+   19665.170  > i 8 35 9 35 10 35 11 35 12 35 13 35 14 35 15 35
+   19665.176 <  {"type":"response","taskId":"1794663181502-94","status":"running"}
+   19665.178 <  {"type":"response","taskId":"1794663181502-94","status":"running"}
+   19665.261 <  {"type":"response","taskId":"1794663181502-94","status":"completed","results":["i\r\n"]}
+   19665.261  > gp
+   19665.267 <  {"type":"response","taskId":"1794663181592-95","status":"running"}
+   19665.269 <  {"type":"response","taskId":"1794663181592-95","status":"running"}
+   19665.272 <  {"type":"response","taskId":"1794663181592-95","status":"completed","results":["g\r\n"]}
+   19665.272  > i 8 30 9 30 10 30 11 30 12 30 13 30 14 30 15 30
+   19665.279 <  {"type":"response","taskId":"1794663181604-96","status":"running"}
+   19665.281 <  {"type":"response","taskId":"1794663181604-96","status":"running"}
+   19665.363 <  {"type":"response","taskId":"1794663181604-96","status":"completed","results":["i\r\n"]}
+   19665.363  > gp
+   19665.370 <  {"type":"response","taskId":"1794663181695-97","status":"running"}
+   19665.372 <  {"type":"response","taskId":"1794663181695-97","status":"running"}
+   19665.375 <  {"type":"response","taskId":"1794663181695-97","status":"completed","results":["ICM:  1.55 -0.47  9.77 -474.4   -1.4   -1.8\tg\r\n"]}
+   19665.375  > i 8 35 9 35 10 35 11 35 12 35 13 35 14 35 15 35
+   19665.384 <  {"type":"response","taskId":"1794663181707-98","status":"running"}
+   19665.387 <  {"type":"response","taskId":"1794663181707-98","status":"running"}
+   19665.466 <  {"type":"response","taskId":"1794663181707-98","status":"completed","results":["i\r\n"]}
+   19665.466  > gp
+   19665.472 <  {"type":"response","taskId":"1794663181797-99","status":"running"}
+   19665.474 <  {"type":"response","taskId":"1794663181797-99","status":"running"}
+   19665.476 <  {"type":"response","taskId":"1794663181797-99","status":"completed","results":["g\r\n"]}
+   19665.476  > i 8 30 9 30 10 30 11 30 12 30 13 30 14 30 15 30
+   19665.483 <  {"type":"response","taskId":"1794663181808-100","status":"running"}
+   19665.486 <  {"type":"response","taskId":"1794663181808-100","status":"running"}
+   19665.568 <  {"type":"response","taskId":"1794663181808-100","status":"completed","results":["i\r\n"]}
+   19665.568  > gp
+   19665.575 <  {"type":"response","taskId":"1794663181900-101","status":"running"}
+   19665.579 <  {"type":"response","taskId":"1794663181900-101","status":"running"}
+   19665.580 <  {"type":"response","taskId":"1794663181900-101","status":"completed","results":["ICM:  1.14 -0.10 10.15 -474.4   -1.0   -1.9\tg\r\n"]}
+   19665.580  > i 8 35 9 35 10 35 11 35 12 35 13 35 14 35 15 35
+   19665.592 <  {"type":"response","taskId":"1794663181912-102","status":"running"}
+   19665.594 <  {"type":"response","taskId":"1794663181912-102","status":"running"}
+   19665.671 <  {"type":"response","taskId":"1794663181912-102","status":"completed","results":["i\r\n"]}
+   19665.671  > gp
+   19665.677 <  {"type":"response","taskId":"1794663182003-103","status":"running"}
+   19665.679 <  {"type":"response","taskId":"1794663182003-103","status":"running"}
+   19665.681 <  {"type":"response","taskId":"1794663182003-103","status":"completed","results":["g\r\n"]}
+   19665.681  > i 8 30 9 30 10 30 11 30 12 30 13 30 14 30 15 30
+   19665.688 <  {"type":"response","taskId":"1794663182014-104","status":"running"}
+   19665.690 <  {"type":"response","taskId":"1794663182014-104","status":"running"}
+   19665.782 <  {"type":"response","taskId":"1794663182014-104","status":"completed","results":["i\r\n"]}
+   19665.782  > gp
+   19665.788 <  {"type":"response","taskId":"1794663182114-105","status":"running"}
+   19665.791 <  {"type":"response","taskId":"1794663182114-105","status":"running"}
+   19665.794 <  {"type":"response","taskId":"1794663182114-105","status":"completed","results":["ICM:  1.17  0.05 10.24 -474.4   -0.4   -1.8\tg\r\n"]}
+   19665.794  > i 8 35 9 35 10 35 11 35 12 35 13 35 14 35 15 35
+   19665.800 <  {"type":"response","taskId":"1794663182126-106","status":"running"}
+   19665.802 <  {"type":"response","taskId":"1794663182126-106","status":"running"}
+   19665.875 <  {"type":"response","taskId":"1794663182126-106","status":"completed","results":["i\r\n"]}
+   19665.875  > gp
+   19665.875 <  {"type":"event_rssi","rssi":-56,"ssid":"<redacted>","timestamp":2406109}
+   19665.881 <  {"type":"response","taskId":"1794663182207-107","status":"running"}
+   19665.884 <  {"type":"response","taskId":"1794663182207-107","status":"running"}
+   19665.886 <  {"type":"response","taskId":"1794663182207-107","status":"completed","results":["g\r\n"]}
+   19665.886  > i 8 30 9 30 10 30 11 30 12 30 13 30 14 30 15 30
+   19665.893 <  {"type":"response","taskId":"1794663182218-108","status":"running"}
+   19665.895 <  {"type":"response","taskId":"1794663182218-108","status":"running"}
+   19665.977 <  {"type":"response","taskId":"1794663182218-108","status":"completed","results":["i\r\n"]}
+   19665.977  > gp
+   19665.983 <  {"type":"response","taskId":"1794663182309-109","status":"running"}
+   19665.985 <  {"type":"response","taskId":"1794663182309-109","status":"running"}
+   19665.988 <  {"type":"response","taskId":"1794663182309-109","status":"completed","results":["g\r\n"]}
+   19665.988  > i 8 35 9 35 10 35 11 35 12 35 13 35 14 35 15 35
+   19665.994 <  {"type":"response","taskId":"1794663182320-110","status":"running"}
+   19665.997 <  {"type":"response","taskId":"1794663182320-110","status":"running"}
+   19666.080 <  {"type":"response","taskId":"1794663182320-110","status":"completed","results":["i\r\n"]}
+   19666.080  > gp
+   19666.088 <  {"type":"response","taskId":"1794663182412-111","status":"running"}
+   19666.089 <  {"type":"response","taskId":"1794663182412-111","status":"running"}
+   19666.092 <  {"type":"response","taskId":"1794663182412-111","status":"completed","results":["ICM: -1.10 -0.41 10.28 -474.4    0.1   -1.5\tg\r\n"]}
+   19666.092  > i 8 30 9 30 10 30 11 30 12 30 13 30 14 30 15 30
+   19666.100 <  {"type":"response","taskId":"1794663182424-112","status":"running"}
+   19666.103 <  {"type":"response","taskId":"1794663182424-112","status":"running"}
+   19666.183 <  {"type":"response","taskId":"1794663182424-112","status":"completed","results":["i\r\n"]}
+   19666.183  > gp
+   19666.189 <  {"type":"response","taskId":"1794663182515-113","status":"running"}
+   19666.191 <  {"type":"response","taskId":"1794663182515-113","status":"running"}
+   19666.193 <  {"type":"response","taskId":"1794663182515-113","status":"completed","results":["g\r\n"]}
+   19666.193  > i 8 35 9 35 10 35 11 35 12 35 13 35 14 35 15 35
+   19666.200 <  {"type":"response","taskId":"1794663182525-114","status":"running"}
+   19666.202 <  {"type":"response","taskId":"1794663182525-114","status":"running"}
+   19666.284 <  {"type":"response","taskId":"1794663182525-114","status":"completed","results":["i\r\n"]}
+   19666.284  > gp
+   19666.291 <  {"type":"response","taskId":"1794663182616-115","status":"running"}
+   19666.293 <  {"type":"response","taskId":"1794663182616-115","status":"running"}
+   19666.297 <  {"type":"response","taskId":"1794663182616-115","status":"completed","results":["ICM: -1.10 -0.52  9.96 -474.4    0.1   -1.9\tg\r\n"]}
+   19666.297  > i 8 30 9 30 10 30 11 30 12 30 13 30 14 30 15 30
+   19666.302 <  {"type":"response","taskId":"1794663182629-116","status":"running"}
+   19666.307 <  {"type":"response","taskId":"1794663182629-116","status":"running"}
+   19666.387 <  {"type":"response","taskId":"1794663182629-116","status":"completed","results":["i\r\n"]}
+   19666.387  > gp
+   19666.395 <  {"type":"response","taskId":"1794663182719-117","status":"running"}
+   19666.397 <  {"type":"response","taskId":"1794663182719-117","status":"running"}
+   19666.399 <  {"type":"response","taskId":"1794663182719-117","status":"completed","results":["g\r\n"]}
+   19666.399  > i 8 35 9 35 10 35 11 35 12 35 13 35 14 35 15 35
+   19666.405 <  {"type":"response","taskId":"1794663182731-118","status":"running"}
+   19666.407 <  {"type":"response","taskId":"1794663182731-118","status":"running"}
+   19666.489 <  {"type":"response","taskId":"1794663182731-118","status":"completed","results":["i\r\n"]}
+   19666.489  > gp
+   19666.496 <  {"type":"response","taskId":"1794663182821-119","status":"running"}
+   19666.498 <  {"type":"response","taskId":"1794663182821-119","status":"running"}
+   19666.502 <  {"type":"response","taskId":"1794663182821-119","status":"completed","results":["ICM: -0.87 -0.25  9.86 -474.4    0.7   -1.7\tg\r\n"]}
+   19666.502  > i 8 30 9 30 10 30 11 30 12 30 13 30 14 30 15 30
+   19666.508 <  {"type":"response","taskId":"1794663182833-120","status":"running"}
+   19666.510 <  {"type":"response","taskId":"1794663182833-120","status":"running"}
+   19666.592 <  {"type":"response","taskId":"1794663182833-120","status":"completed","results":["i\r\n"]}
+   19666.592  > gp
+   19666.598 <  {"type":"response","taskId":"1794663182924-121","status":"running"}
+   19666.600 <  {"type":"response","taskId":"1794663182924-121","status":"running"}
+   19666.603 <  {"type":"response","taskId":"1794663182924-121","status":"completed","results":["g\r\n"]}
+   19666.603  > i 8 35 9 35 10 35 11 35 12 35 13 35 14 35 15 35
+   19666.608 <  {"type":"response","taskId":"1794663182935-122","status":"running"}
+   19666.611 <  {"type":"response","taskId":"1794663182935-122","status":"running"}
+   19666.695 <  {"type":"response","taskId":"1794663182935-122","status":"completed","results":["i\r\n"]}
+   19666.695  > gp
+   19666.701 <  {"type":"response","taskId":"1794663183027-123","status":"running"}
+   19666.703 <  {"type":"response","taskId":"1794663183027-123","status":"running"}
+   19666.707 <  {"type":"response","taskId":"1794663183027-123","status":"completed","results":["ICM: -0.99 -0.48  9.96 -474.4    1.1   -1.8\tg\r\n"]}
+   19666.707  > i 8 30 9 30 10 30 11 30 12 30 13 30 14 30 15 30
+   19666.713 <  {"type":"response","taskId":"1794663183038-124","status":"running"}
+   19666.716 <  {"type":"response","taskId":"1794663183038-124","status":"running"}
+   19666.797 <  {"type":"response","taskId":"1794663183038-124","status":"completed","results":["i\r\n"]}
+   19666.797  > gp
+   19666.803 <  {"type":"response","taskId":"1794663183128-125","status":"running"}
+   19666.806 <  {"type":"response","taskId":"1794663183128-125","status":"running"}
+   19666.809 <  {"type":"response","taskId":"1794663183128-125","status":"completed","results":["g\r\n"]}
+   19666.809  > i 8 35 9 35 10 35 11 35 12 35 13 35 14 35 15 35
+   19666.815 <  {"type":"response","taskId":"1794663183140-126","status":"running"}
+   19666.817 <  {"type":"response","taskId":"1794663183140-126","status":"running"}
+   19666.900 <  {"type":"response","taskId":"1794663183140-126","status":"completed","results":["i\r\n"]}
+   19666.900  > gp
+   19666.900 <  {"type":"event_rssi","rssi":-55,"ssid":"<redacted>","timestamp":2407124}
+   19666.910 <  {"type":"response","taskId":"1794663183232-127","status":"running"}
+   19666.911 <  {"type":"response","taskId":"1794663183232-127","status":"running"}
+   19666.917 <  {"type":"response","taskId":"1794663183232-127","status":"completed","results":["ICM: -1.00 -0.57 10.05 -474.4   -0.0   -1.8\tg\r\n"]}
+   19666.917  > i 8 30 9 30 10 30 11 30 12 30 13 30 14 30 15 30
+   19666.927 <  {"type":"response","taskId":"1794663183249-128","status":"running"}
+   19666.933 <  {"type":"response","taskId":"1794663183249-128","status":"running"}
+   19667.001 <  {"type":"response","taskId":"1794663183249-128","status":"completed","results":["i\r\n"]}
+   19667.001  > gp
+   19667.008 <  {"type":"response","taskId":"1794663183333-129","status":"running"}
+   19667.010 <  {"type":"response","taskId":"1794663183333-129","status":"running"}
+   19667.014 <  {"type":"response","taskId":"1794663183333-129","status":"completed","results":["g\r\n"]}
+   19667.014  > i 8 35 9 35 10 35 11 35 12 35 13 35 14 35 15 35
+   19667.034 <  {"type":"response","taskId":"1794663183346-130","status":"running"}
+   19667.103 <  {"type":"response","taskId":"1794663183346-130","status":"running"}
+   19667.104 <  {"type":"response","taskId":"1794663183346-130","status":"completed","results":["i\r\n"]}
+   19667.104  > gp
+   19667.112 <  {"type":"response","taskId":"1794663183436-131","status":"running"}
+   19667.114 <  {"type":"response","taskId":"1794663183436-131","status":"running"}
+   19667.117 <  {"type":"response","taskId":"1794663183436-131","status":"completed","results":["ICM: -0.42 -0.48  9.99 -474.4    0.2   -1.5\tg\r\n"]}
+   19667.117  > i 8 30 9 30 10 30 11 30 12 30 13 30 14 30 15 30
+   19667.123 <  {"type":"response","taskId":"1794663183449-132","status":"running"}
+   19667.125 <  {"type":"response","taskId":"1794663183449-132","status":"running"}
+   19667.206 <  {"type":"response","taskId":"1794663183449-132","status":"completed","results":["i\r\n"]}
+   19667.206  > gp
+   19667.213 <  {"type":"response","taskId":"1794663183538-133","status":"running"}
+   19667.215 <  {"type":"response","taskId":"1794663183538-133","status":"running"}
+   19667.218 <  {"type":"response","taskId":"1794663183538-133","status":"completed","results":["g\r\n"]}
+   19667.218  > i 8 35 9 35 10 35 11 35 12 35 13 35 14 35 15 35
+   19667.224 <  {"type":"response","taskId":"1794663183549-134","status":"running"}
+   19667.227 <  {"type":"response","taskId":"1794663183549-134","status":"running"}
+   19667.309 <  {"type":"response","taskId":"1794663183549-134","status":"completed","results":["i\r\n"]}
+   19667.309  > gp
+   19667.315 <  {"type":"response","taskId":"1794663183640-135","status":"running"}
+   19667.317 <  {"type":"response","taskId":"1794663183640-135","status":"running"}
+   19667.320 <  {"type":"response","taskId":"1794663183640-135","status":"completed","results":["ICM: -1.11 -0.52  9.96 -474.4    0.4   -2.1\tg\r\n"]}
+   19667.320  > i 8 30 9 30 10 30 11 30 12 30 13 30 14 30 15 30
+   19667.327 <  {"type":"response","taskId":"1794663183652-136","status":"running"}
+   19667.329 <  {"type":"response","taskId":"1794663183652-136","status":"running"}
+   19667.412 <  {"type":"response","taskId":"1794663183652-136","status":"completed","results":["i\r\n"]}
+   19667.412  > gp
+   19667.422 <  {"type":"response","taskId":"1794663183744-137","status":"running"}
+   19667.424 <  {"type":"response","taskId":"1794663183744-137","status":"running"}
+   19667.426 <  {"type":"response","taskId":"1794663183744-137","status":"completed","results":["g\r\n"]}
+   19667.426  > i 8 35 9 35 10 35 11 35 12 35 13 35 14 35 15 35
+   19667.439 <  {"type":"response","taskId":"1794663183758-138","status":"running"}
+   19667.439 <  {"type":"response","taskId":"1794663183758-138","status":"running"}
+   19667.513 <  {"type":"response","taskId":"1794663183758-138","status":"completed","results":["i\r\n"]}
+   19667.513  > gp
+   19667.520 <  {"type":"response","taskId":"1794663183845-139","status":"running"}
+   19667.522 <  {"type":"response","taskId":"1794663183845-139","status":"running"}
+   19667.526 <  {"type":"response","taskId":"1794663183845-139","status":"completed","results":["ICM: -0.84 -0.48 10.01 -474.4    0.1   -1.6\tg\r\n"]}
+   19667.526  > i 8 30 9 30 10 30 11 30 12 30 13 30 14 30 15 30
+   19667.533 <  {"type":"response","taskId":"1794663183858-140","status":"running"}
+   19667.536 <  {"type":"response","taskId":"1794663183858-140","status":"running"}
+   19667.616 <  {"type":"response","taskId":"1794663183858-140","status":"completed","results":["i\r\n"]}
+   19667.616  > gp
+   19667.622 <  {"type":"response","taskId":"1794663183948-141","status":"running"}
+   19667.625 <  {"type":"response","taskId":"1794663183948-141","status":"running"}
+   19667.627 <  {"type":"response","taskId":"1794663183948-141","status":"completed","results":["g\r\n"]}
+   19667.627  > i 8 35 9 35 10 35 11 35 12 35 13 35 14 35 15 35
+   19667.635 <  {"type":"response","taskId":"1794663183959-142","status":"running"}
+   19667.637 <  {"type":"response","taskId":"1794663183959-142","status":"running"}
+   19667.718 <  {"type":"response","taskId":"1794663183959-142","status":"completed","results":["i\r\n"]}
+   19667.718  > gp
+   19667.725 <  {"type":"response","taskId":"1794663184050-143","status":"running"}
+   19667.727 <  {"type":"response","taskId":"1794663184050-143","status":"running"}
+   19667.730 <  {"type":"response","taskId":"1794663184050-143","status":"completed","results":["ICM: -0.81 -0.33 10.25 -474.4   -0.0   -1.7\tg\r\n"]}
+   19667.730  > i 8 30 9 30 10 30 11 30 12 30 13 30 14 30 15 30
+   19667.737 <  {"type":"response","taskId":"1794663184062-144","status":"running"}
+   19667.739 <  {"type":"response","taskId":"1794663184062-144","status":"running"}
+   19667.821 <  {"type":"response","taskId":"1794663184062-144","status":"completed","results":["i\r\n"]}
+   19667.821  > gp
+   19667.827 <  {"type":"response","taskId":"1794663184152-145","status":"running"}
+   19667.829 <  {"type":"response","taskId":"1794663184152-145","status":"running"}
+   19667.832 <  {"type":"response","taskId":"1794663184152-145","status":"completed","results":["g\r\n"]}
+   19667.832  > i 8 35 9 35 10 35 11 35 12 35 13 35 14 35 15 35
+   19667.841 <  {"type":"response","taskId":"1794663184163-146","status":"running"}
+   19667.842 <  {"type":"response","taskId":"1794663184163-146","status":"running"}
+   19667.939 <  {"type":"response","taskId":"1794663184163-146","status":"completed","results":["i\r\n"]}
+   19667.939  > gp
+   19667.939 <  {"type":"event_rssi","rssi":-55,"ssid":"<redacted>","timestamp":2408145}
+   19668.334 <  {"type":"response","taskId":"1794663184271-147","status":"running"}
+   19668.337 <  {"type":"response","taskId":"1794663184271-147","status":"running"}
+   19668.340 <  {"type":"response","taskId":"1794663184271-147","status":"completed","results":["ICM:  0.01 -0.37 10.03 -474.4   -0.1   -2.2\tg\r\n"]}
+   19668.340  > i 8 30 9 30 10 30 11 30 12 30 13 30 14 30 15 30
+   19668.345 <  {"type":"response","taskId":"1794663184671-148","status":"running"}
+   19668.347 <  {"type":"response","taskId":"1794663184671-148","status":"running"}
+   19668.435 <  {"type":"response","taskId":"1794663184671-148","status":"completed","results":["i\r\n"]}
+   19668.435  > i 8 30 9 30 10 30 11 30 12 30 13 30 14 30 15 30
+   19668.543 <  {"type":"response","taskId":"1794663184767-149","status":"running"}
+   19668.546 <  {"type":"response","taskId":"1794663184767-149","status":"running"}
+   19668.558 <  {"type":"response","taskId":"1794663184767-149","status":"completed","results":["i\r\n"]}
+   19668.558  > P
+   19668.563 <  {"type":"response","taskId":"1794663184890-150","status":"running"}
+   19668.565 <  {"type":"response","taskId":"1794663184890-150","status":"running"}
+   19668.568 <  {"type":"response","taskId":"1794663184890-150","status":"completed","results":["Voltage: 7.68 V\r\nP\r\n"]}
+   19668.568  > d
+   19668.640 <  {"type":"response","taskId":"1794663184900-151","status":"running"}
+   19668.640 <  {"type":"response","taskId":"1794663184900-151","status":"running"}
+   19669.357 <  {"type":"response","taskId":"1794663184900-151","status":"completed","results":["g\r\nrest\r\nd\r\n"]}
+
+===== 2026-11-14 14:33:42 wifi: position read-out (fp, f) =====
+   19706.449  > j
+   19706.452 <  {"type":"connected","clientId":"0"}
+   19706.457 <  {"type":"response","taskId":"1794663222781-1","status":"running"}
+   19706.460 <  {"type":"response","taskId":"1794663222781-1","status":"running"}
+   19706.531 <  {"type":"response","taskId":"1794663222781-1","status":"completed","results":["G\r\n=\r\n0\t1\t2\t3\t4\t5\t6\t7\t8\t9\t10\t11\t12\t13\t14\t15\t\r\n29,\t-79,\t44,\t1,\t0,\t0,\t0,\t0,\t76,\t76,\t76,\t76,\t-54,\t-54,\t-54,\t-54,\t\r\nj\r\n"]}
+   19706.531  > fp
+   19706.542 <  {"type":"response","taskId":"1794663222863-2","status":"running"}
+   19706.543 <  {"type":"response","taskId":"1794663222863-2","status":"running"}
+   19706.952 <  {"type":"response","taskId":"1794663222863-2","status":"completed","results":["f\r\n"]}
+   19707.252  > fp
+   19707.359 <  {"type":"response","taskId":"1794663223584-3","status":"running"}
+   19707.361 <  {"type":"event_rssi","rssi":-61,"ssid":"<redacted>","timestamp":2447629}
+   19707.364 <  {"type":"response","taskId":"1794663223584-3","status":"running"}
+   19707.654 <  {"type":"response","taskId":"1794663223584-3","status":"completed","results":["f\r\n"]}
+   19707.954  > fp
+   19707.975 <  {"type":"response","taskId":"1794663224286-4","status":"running"}
+   19707.976 <  {"type":"response","taskId":"1794663224286-4","status":"running"}
+   19708.268 <  {"type":"response","taskId":"1794663224286-4","status":"completed","results":["f\r\n"]}
+   19708.569  > fp
+   19708.569 <  {"type":"event_rssi","rssi":-66,"ssid":"<redacted>","timestamp":2448626}
+   19708.583 <  {"type":"response","taskId":"1794663224901-5","status":"running"}
+   19708.584 <  {"type":"response","taskId":"1794663224901-5","status":"running"}
+   19708.883 <  {"type":"response","taskId":"1794663224901-5","status":"completed","results":["f\r\n"]}
+   19709.183  > j
+   19709.195 <  {"type":"response","taskId":"1794663225515-6","status":"running"}
+   19709.199 <  {"type":"response","taskId":"1794663225515-6","status":"running"}
+   19709.201 <  {"type":"response","taskId":"1794663225515-6","status":"completed","results":["=\r\n0\t1\t2\t3\t4\t5\t6\t7\t8\t9\t10\t11\t12\t13\t14\t15\t\r\n28,\t-79,\t44,\t1,\t0,\t0,\t0,\t0,\t73,\t69,\t75,\t75,\t-53,\t-51,\t-53,\t-53,\t\r\nj\r\n"]}
+   19709.201  > d
+   19709.208 <  {"type":"response","taskId":"1794663225533-7","status":"running"}
+   19709.210 <  {"type":"response","taskId":"1794663225533-7","status":"running"}
+   19709.934 <  {"type":"response","taskId":"1794663225533-7","status":"completed","results":["g\r\nrest\r\nd\r\n"]}
+   19709.934  > P
+   19709.937 <  {"type":"event_rssi","rssi":-59,"ssid":"<redacted>","timestamp":2450204}
+   19709.942 <  {"type":"response","taskId":"1794663226266-8","status":"running"}
+   19710.010 <  {"type":"response","taskId":"1794663226266-8","status":"running"}
+   19710.010 <  {"type":"response","taskId":"1794663226266-8","status":"completed","results":["G\r\nVoltage: 7.71 V\r\nP\r\n"]}
+
+===== 2026-11-14 14:45:30 wifi: crouch on all fours (hips 52, knees -12) =====
+  > P
+  <  {"type": "response", "taskId": "1794663930774-1", "status": "completed", "results": ["Voltage: 7.66 V\r\nP\r\n"]}
+  > gb
+  <  {"type": "response", "taskId": "1794663930851-2", "status": "completed", "results": ["g\r\ng\r\n"]}
+  > i 8 52 9 52 10 52 11 52 12 -12 13 -12 14 -12 15 -12
+  <  {"type": "response", "taskId": "1794663930866-3", "status": "completed", "results": ["i\r\n"]}
+  > j
+  <  {"type": "response", "taskId": "1794663932063-4", "status": "completed", "results": ["=\r\n0\t1\t2\t3\t4\t5\t6\t7\t8\t9\t10\t11\t12\t13\t14\t15\t\r\n-30,\t-80,\t-45,\t0,\t0,\t0,\t0,\t0,\t52,\t69,\t52,\t52,\t-53,\t-51,\t-12,\t-12,\t\r\nj\r\n"]}
+
+===== 2026-11-14 14:46:00 wifi: three joints ignored the crouch; clear with bare f, retry =====
+  > j
+  <  {"type": "response", "taskId": "1794663960166-1", "status": "completed", "results": ["=\r\n0\t1\t2\t3\t4\t5\t6\t7\t8\t9\t10\t11\t12\t13\t14\t15\t\r\n-30,\t-80,\t-45,\t0,\t0,\t0,\t0,\t0,\t52,\t69,\t52,\t52,\t-53,\t-51,\t-12,\t-12,\t\r\nj\r\n"]}
+  > i 8 52 9 52 10 52 11 52 12 -12 13 -12 14 -12 15 -12
+  <  {"type": "response", "taskId": "1794663960239-2", "status": "completed", "results": ["i\r\n"]}
+  > j
+  <  {"type": "response", "taskId": "1794663960444-3", "status": "completed", "results": ["=\r\n0\t1\t2\t3\t4\t5\t6\t7\t8\t9\t10\t11\t12\t13\t14\t15\t\r\n-30,\t-80,\t-45,\t0,\t0,\t0,\t0,\t0,\t52,\t69,\t52,\t52,\t-53,\t-51,\t-12,\t-12,\t\r\nj\r\n"]}
+  > f
+  <  {"type": "response", "taskId": "1794663960456-4", "status": "completed", "results": ["f\r\n"]}
+  > j
+  <  {"type": "response", "taskId": "1794663961069-5", "status": "completed", "results": ["=\r\n0\t1\t2\t3\t4\t5\t6\t7\t8\t9\t10\t11\t12\t13\t14\t15\t\r\n29,\t-80,\t-45,\t0,\t0,\t0,\t0,\t0,\t47,\t69,\t69,\t73,\t-55,\t-51,\t-53,\t-55,\t\r\nj\r\n"]}
+  > i 8 52 9 52 10 52 11 52 12 -12 13 -12 14 -12 15 -12
+  <  {"type": "response", "taskId": "1794663961264-6", "status": "completed", "results": ["i\r\n"]}
+  > j
+  <  {"type": "response", "taskId": "1794663962270-7", "status": "completed", "results": ["=\r\n0\t1\t2\t3\t4\t5\t6\t7\t8\t9\t10\t11\t12\t13\t14\t15\t\r\n29,\t-80,\t-45,\t0,\t0,\t0,\t0,\t0,\t52,\t52,\t52,\t52,\t-12,\t-12,\t-12,\t-12,\t\r\nj\r\n"]}
+
+===== 2026-11-14 14:46:18 wifi: verify crouch with a position read, restore =====
+  > j
+  <  {"type": "response", "taskId": "1794663978391-1", "status": "completed", "results": ["=\r\n0\t1\t2\t3\t4\t5\t6\t7\t8\t9\t10\t11\t12\t13\t14\t15\t\r\n29,\t-80,\t-45,\t0,\t0,\t0,\t0,\t0,\t52,\t52,\t52,\t52,\t-12,\t-12,\t-12,\t-12,\t\r\nj\r\n"]}
+  > f
+  <  {"type": "response", "taskId": "1794663978468-2", "status": "completed", "results": ["f\r\n"]}
+  > j
+  <  {"type": "response", "taskId": "1794663979578-3", "status": "completed", "results": ["=\r\n0\t1\t2\t3\t4\t5\t6\t7\t8\t9\t10\t11\t12\t13\t14\t15\t\r\n29,\t-80,\t-45,\t0,\t0,\t0,\t0,\t0,\t53,\t52,\t52,\t52,\t-13,\t-11,\t-12,\t-14,\t\r\nj\r\n"]}
+  > i 8 52 9 52 10 52 11 52 12 -12 13 -12 14 -12 15 -12
+  <  {"type": "response", "taskId": "1794663979798-4", "status": "completed", "results": ["i\r\n"]}
+  > j
+  <  {"type": "response", "taskId": "1794663980626-5", "status": "completed", "results": ["=\r\n0\t1\t2\t3\t4\t5\t6\t7\t8\t9\t10\t11\t12\t13\t14\t15\t\r\n29,\t-80,\t-45,\t0,\t0,\t0,\t0,\t0,\t52,\t52,\t52,\t52,\t-12,\t-12,\t-12,\t-12,\t\r\nj\r\n"]}
+  > P
+  <  {"type": "response", "taskId": "1794663980742-6", "status": "completed", "results": ["Voltage: 7.65 V\r\nP\r\n"]}

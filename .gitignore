@@ -7,6 +7,8 @@ sim/bittle-simulation/
 sim/conda-env/
 sim/__pycache__/
 sim/*.png
+# Training output (models, logs, eval frames) from walk_train.py
+sim/runs/
 
 # Local scratch / non-code assets
 noncodefiles/

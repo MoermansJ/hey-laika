@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@Tag(name = "Mode", description = "Stationary Assistant, Roaming Assistant or Fruitfly: which "
+@Tag(name = "Mode", description = "Stationary Assistant, Fruitfly or Phone: which "
         + "systems are allowed to move her, and why")
 @RequestMapping("/api/robots/{robotId}/mode")
 public class ModeController {
@@ -34,7 +34,7 @@ public class ModeController {
     }
 
     @Operation(summary = "Switch operating mode",
-            description = "stationary | roaming | fruitfly. The orchestrator's personality-tick "
+            description = "stationary | fruitfly. The orchestrator's personality-tick "
                     + "behavior loop is always kept stopped (Stationary Assistant is a one-time "
                     + "sit, no autonomous movement — see PERSONALITY_MODES_BRIEF.md §2 and the "
                     + "2026-09-25 incident note in SetRobotModeUseCase), then relays the switch "

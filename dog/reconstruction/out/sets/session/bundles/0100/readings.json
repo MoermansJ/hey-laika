@@ -1,0 +1,64 @@
+{
+  "at": 1793106791.3450565,
+  "bundleId": "0100",
+  "cloud": {
+    "depthM": {
+      "max": 5.68,
+      "mean": 3.22,
+      "min": 0.4
+    },
+    "extentM": {
+      "x": [
+        -3.36,
+        3.05
+      ],
+      "y": [
+        -1.64,
+        3.87
+      ],
+      "z": [
+        0.4,
+        5.28
+      ]
+    },
+    "keptAfterConfidence": 74897,
+    "pixels": 76800,
+    "points": 2000,
+    "rejectedPct": 2.5
+  },
+  "frameBytes": 23486,
+  "frameSize": [
+    240,
+    320
+  ],
+  "id": 1,
+  "inferenceMs": 242.0,
+  "provider": "DmlExecutionProvider",
+  "set": "session",
+  "settings": {
+    "captureIntervalS": 0.0,
+    "confidenceCutoff": 0.05,
+    "edgeReject": 0.1,
+    "farM": 6.0,
+    "frameBaseUrl": "http://127.0.0.1:10140",
+    "hfovDeg": 65.0,
+    "minHits": 1,
+    "model": "small",
+    "nearM": 0.4,
+    "persist": true,
+    "pointDensity": 2000,
+    "robotId": "bittle-1",
+    "setName": "session",
+    "source": "adapter",
+    "voxelM": 0.03
+  },
+  "source": "http://127.0.0.1:10140/api/robots/bittle-1/eyes/snap",
+  "telemetry": {
+    "notes": [
+      "sensors: HTTPError",
+      "senses: HTTPError",
+      "satellite: HTTPError"
+    ]
+  },
+  "totalMs": 3014.3
+}

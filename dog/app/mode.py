@@ -1,21 +1,22 @@
 """Operating mode: which systems are allowed to move her, and why.
 
-Four modes, mirroring com.bittle.orchestrator.domain.behavior.OperatingMode:
-stationary (sits once, talks, zero autonomous movement after that), roaming
-(autonomous exploration and mapping, sensed frontier-driven), fruitfly (an
-external "brain" drives her; no owner interaction), phone (hand-gesture
-digit capture; conversation and eyes' person detection paused while a hand
-is being read). See docs/design/PERSONALITY_MODES_BRIEF.md.
+Three modes, mirroring com.bittle.orchestrator.domain.behavior.OperatingMode:
+stationary (sits once, talks, zero autonomous movement after that; manual
+driving via the Control tab lives here too), fruitfly (an external "brain"
+drives her; no owner interaction), phone (hand-gesture digit capture;
+conversation and eyes' person detection paused while a hand is being read).
+See docs/design/PERSONALITY_MODES_BRIEF.md. Roaming (autonomous frontier
+exploration, explorer.py) was removed 2026-11-10: manual driving through
+stationary's Control tab already covers what it was for.
 
 The orchestrator is the source of truth for the mode itself (persisted
 there, survives an adapter restart) and pushes every change here via
 POST /mode; this service is the adapter-side mirror that actually flips
-conversation/eyes/arbiter/idle-ladder. Roaming's frontier explorer (P2,
-explorer.py) is wired in; Fruitfly's connectome-driven brain is wired in
-too (F2, fruitfly_drive.py — polls dog/fruitfly/server.py's live decoded
-command and bridges it into the arbiter at `agent` priority). Phone's
-hand-input reader (hands.py) is the one still unbuilt: wiring is here, the
-reader itself is a later phase.
+conversation/eyes/arbiter/idle-ladder. Fruitfly's connectome-driven brain is
+wired in (F2, fruitfly_drive.py — polls dog/fruitfly/server.py's live
+decoded command and bridges it into the arbiter at `agent` priority).
+Phone's hand-input reader (hands.py) is the one still unbuilt: wiring is
+here, the reader itself is a later phase.
 
 2026-09-25 incident: the orchestrator's personality-tick loop picked
 backflip/spin while "in" Stationary (its boredom branch, unrelated to this
@@ -23,8 +24,7 @@ service) and event_binder.py's idle-ladder background thread — which fires
 through the arbiter independent of mode — kept nudging posture regardless
 of what mode was set. The loop is now never started (SetRobotModeUseCase);
 this service now also explicitly silences the idle ladder for Stationary
-and Fruitfly (_set_idle_ladder) rather than assuming "not roaming" left it
-harmless.
+and Fruitfly (_set_idle_ladder) rather than assuming it was already off.
 """
 import logging
 import time
@@ -33,18 +33,17 @@ from app.behavior_store import PRIORITY_LIFECYCLE
 
 logger = logging.getLogger(__name__)
 
-MODES = ("stationary", "roaming", "fruitfly", "phone")
+MODES = ("stationary", "fruitfly", "phone")
 
 
 class ModeService:
     def __init__(self, arbiter, conversation, eyes, event_binder, behavior_store,
-                 explorer=None, hand_input=None, fruitfly_drive=None):
+                 hand_input=None, fruitfly_drive=None):
         self.arbiter = arbiter
         self.conversation = conversation
         self.eyes = eyes
         self.event_binder = event_binder
         self.behavior_store = behavior_store
-        self.explorer = explorer
         self.hand_input = hand_input
         self.fruitfly_drive = fruitfly_drive
         self._mode = "stationary"
@@ -65,8 +64,6 @@ class ModeService:
         return self.status()
 
     def _apply(self, mode: str) -> None:
-        if mode != "roaming" and self.explorer is not None:
-            self.explorer.stop()
         if mode != "phone" and self.hand_input is not None:
             self.hand_input.stop()
         if mode != "fruitfly" and self.fruitfly_drive is not None:
@@ -78,12 +75,6 @@ class ModeService:
             self.arbiter.submit("idle_sit", source="lifecycle",
                                 priority=PRIORITY_LIFECYCLE,
                                 cause={"type": "mode", "mode": mode})
-        elif mode == "roaming":
-            self.conversation.enabled = True
-            self._set_eyes(True)
-            self._set_idle_ladder(True)
-            if self.explorer is not None:
-                self.explorer.start()
         elif mode == "fruitfly":
             self.conversation.enabled = False
             self._set_eyes(False)
@@ -104,7 +95,8 @@ class ModeService:
         explicitly, not just left alone. Fruitfly: same — the connectome
         bridge (fruitfly_drive.py) already owns her at `agent` priority, and
         the idle ladder's sit/rest nudges have no business competing with
-        that. Roaming restores it."""
+        that. Phone never touches this, so it stays whatever the prior
+        mode left it."""
         self.behavior_store.set_binding_enabled("idle.timeout", "idle_sit", enabled)
         self.behavior_store.set_binding_enabled("idle.timeout", "idle_rest", enabled)
 

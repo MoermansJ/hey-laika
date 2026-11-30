@@ -12,6 +12,9 @@ These are living reference docs — update them when facts change.
 - [NETWORK_API.md](robot/NETWORK_API.md) — the board's live network surface (WebSocket protocol, ports)
 - [SENSOR_DATA.md](robot/SENSOR_DATA.md) — 2026-09-03 catalogue of every sense on Laika: fields, rates, events, what is stored, and what the hardware produces that nothing reads yet
 - [VALIDATION_RESULTS.md](robot/VALIDATION_RESULTS.md) — raw live captures that validated the serial protocol
+- [SESSION_2026-11-14.md](robot/SESSION_2026-11-14.md) — harness session on the fork: servo position feedback works (`f` over USB, `fp` + `j` over WiFi), joint directions, command timing over USB and WiFi, tilt sensor rate and noise
+- [session_2026-11-14_usb.log](robot/session_2026-11-14_usb.log) — raw USB serial transcript of that session
+- [session_2026-11-14_wifi.log](robot/session_2026-11-14_wifi.log) — raw WebSocket transcript of that session (network name redacted)
 - [calibration_backup_2026-09-01.txt](robot/calibration_backup_2026-09-01.txt) — raw `?`/`c` dump of Laika's servo calibration and board banner, taken before the fork was flashed
 
 ## `design/` — architecture, feature designs and planning briefs
@@ -21,6 +24,7 @@ except for `ARCHITECTURE.md`, which is the authoritative description of the
 Java orchestrator's structure.
 
 - [ARCHITECTURE.md](design/ARCHITECTURE.md) — orchestrator clean architecture: layers, package map, use-case convention, behavior loop, broadcasting, persistence, testing conventions
+- [WALKING_POLICY.md](design/WALKING_POLICY.md) — 2026-11-29: the trained PyBullet walking policy (walk14), watched from the Control tab or let drive Laika through the arbiter (gyro off, knee check, stop conditions); first-walk checklist; what is derived but unverified on hardware
 - [FIRMWARE_RESET.md](design/FIRMWARE_RESET.md) — the "CSS reset" cut list for the BiBoard firmware; status line records which cuts are flashed on the hey-laika fork
 - [PERSONALITY_SYSTEM_DESIGN.md](design/PERSONALITY_SYSTEM_DESIGN.md) — v1.1 personality/behavior architecture (Phase 1b done; dated status notes mark what is still deprecated-but-present)
 - [BEHAVIOR_FRAMEWORK_BRIEF.md](design/BEHAVIOR_FRAMEWORK_BRIEF.md) — 2026-08-31 brief: one arbitrated behavior framework (stored behaviors, bindings, arbiter, provenance)

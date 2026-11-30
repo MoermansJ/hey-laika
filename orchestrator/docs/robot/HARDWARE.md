@@ -32,9 +32,11 @@ safety clamps (`dog/app/robot_schema.py`), not firmware limits.
 | 12 / 13 | Front left / right knee | -90..30° |
 | 14 / 15 | Back right / left knee | -90..30° |
 
-Servos have no position feedback in `j` readback (commanded angles only);
-firmware `fp` can read true angles **if** feedback-capable servos are
-installed (unverified on this unit). Firmware interpolates moves at
+`j` reads back commanded angles only. The servos (label "Petoi P2S", 2510) **do
+report their measured position**: `f` over USB prints all nine angles about
+every 248 ms; over WiFi the reply omits them, but `fp` followed by `j` returns
+them in whole degrees. Reading makes every servo soft and turns balancing off.
+Verified 2026-11-14, see `SESSION_2026-11-14.md`. Firmware interpolates moves at
 ~4 ms/degree and echoes on completion.
 
 ## Network

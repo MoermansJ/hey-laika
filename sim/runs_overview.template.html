@@ -1,0 +1,421 @@
+<title>Laika Training Log</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: one reading column. A facts strip, a results chart with a metric picker, a chronological timeline
+   (training runs and real-dog events interleaved), a curve explorer, a sortable table, and a settings matrix. */
+:root {
+  --bg: #f4f6f8; --surface: #ffffff; --ink: #14202b; --muted: #5b6b78; --line: #d8dfe5; --soft: #eaeff3;
+  --accent: #1f5fd1; --accent-ink: #ffffff; --accent-soft: #dce8fb;
+  --good: #1b7f4b; --warn: #a86400; --bad: #b3261e; --real: #8a3ffc; --real-soft: #ece1fd;
+  --c1: #1f5fd1; --c2: #d9480f; --c3: #1b7f4b; --c4: #8a3ffc; --c5: #b8860b; --c6: #0a8aa6; --c7: #c2255c; --c8: #5b6b78;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif; --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f161c; --surface: #17212a; --ink: #e6edf2; --muted: #93a4b1; --line: #2b3a46; --soft: #1e2b35;
+  --accent: #6aa0ff; --accent-ink: #0b1620; --accent-soft: #1d3250;
+  --good: #4cc38a; --warn: #e0a23a; --bad: #ff7b72; --real: #b794ff; --real-soft: #2c2347;
+  --c1: #6aa0ff; --c2: #ff8a50; --c3: #4cc38a; --c4: #b794ff; --c5: #e0b84a; --c6: #4cc9e0; --c7: #ff7fae; --c8: #93a4b1;
+  color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0f161c; --surface: #17212a; --ink: #e6edf2; --muted: #93a4b1; --line: #2b3a46; --soft: #1e2b35;
+  --accent: #6aa0ff; --accent-ink: #0b1620; --accent-soft: #1d3250;
+  --good: #4cc38a; --warn: #e0a23a; --bad: #ff7b72; --real: #b794ff; --real-soft: #2c2347;
+  --c1: #6aa0ff; --c2: #ff8a50; --c3: #4cc38a; --c4: #b794ff; --c5: #e0b84a; --c6: #4cc9e0; --c7: #ff7fae; --c8: #93a4b1;
+  color-scheme: dark; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 400 15px/1.55 var(--body); margin: 0;
+  padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+main { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 40px; }
+h1, h2, h3 { font-family: var(--display); margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h1 { font-size: 34px; line-height: 1.1; }
+h2 { font-size: 22px; }
+h3 { font-size: 16px; }
+p { margin: 0; }
+.lede { color: var(--muted); max-width: 66ch; }
+.mono, td.n, th.n { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+section { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.head { display: flex; flex-direction: column; gap: 10px; }
+.facts { display: flex; flex-wrap: wrap; gap: 8px 28px; padding: 14px 0; border-block: 1px solid var(--line); }
+.fact { display: flex; flex-direction: column; min-width: 0; }
+.fact b { font: 500 22px/1.2 var(--mono); }
+.fact span { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; min-width: 0; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg button, .chip-btn { font: 500 13px var(--body); color: var(--ink); background: var(--soft); border: 1px solid var(--line);
+  border-radius: 999px; padding: 4px 11px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.chip-btn { display: inline-flex; align-items: center; gap: 6px; }
+.chip-btn i { width: 10px; height: 10px; border-radius: 2px; background: var(--line); display: inline-block; }
+.chip-btn[aria-pressed="true"] { background: var(--surface); border-color: var(--ink); }
+button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.scroll { overflow-x: auto; max-width: 100%; }
+svg { display: block; }
+svg text { fill: var(--muted); font: 11px var(--mono); }
+svg .grid { stroke: var(--line); stroke-width: 1; }
+svg .axis { stroke: var(--muted); stroke-width: 1; }
+.chartnote { font-size: 13px; color: var(--muted); }
+
+/* timeline */
+.era { display: flex; flex-direction: column; gap: 2px; margin-top: 8px; }
+.era h3 { font-size: 18px; }
+.rail { display: flex; flex-direction: column; border-left: 2px solid var(--line); margin-left: 6px; }
+.item { position: relative; padding: 4px 0 18px 22px; min-width: 0; }
+.item::before { content: ""; position: absolute; left: -7px; top: 9px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); }
+.item.archive::before { background: var(--muted); }
+.item.real::before { background: var(--real); border-radius: 2px; transform: rotate(45deg); }
+.item.running::before { background: var(--bg); border: 2px solid var(--accent); }
+.row1 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.runname { font: 700 18px var(--display); }
+.when { font: 400 12px var(--mono); color: var(--muted); }
+.tag { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; padding: 1px 7px; border-radius: 4px; background: var(--soft); color: var(--muted); }
+.tag.live { background: var(--accent-soft); color: var(--accent); }
+.tag.dog { background: var(--real-soft); color: var(--real); }
+.label { max-width: 80ch; margin-top: 2px; }
+.note { margin-top: 4px; font-size: 14px; color: var(--ink); }
+.item.real .label { color: var(--ink); }
+.stats { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 8px; align-items: center; }
+.stat { display: flex; flex-direction: column; min-width: 0; }
+.stat b { font: 500 14px var(--mono); }
+.stat span { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.spark { margin-left: auto; }
+details { margin-top: 8px; }
+summary { cursor: pointer; font-size: 13px; color: var(--accent); width: fit-content; }
+.changes { margin: 8px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; font: 13px var(--mono); }
+.changes li { display: flex; flex-wrap: wrap; gap: 2px 10px; }
+.changes .k { color: var(--muted); }
+.changes .old { color: var(--bad); text-decoration: line-through; text-decoration-thickness: 1px; }
+.changes .new { color: var(--good); }
+.evalbox { margin-top: 8px; font-size: 13px; color: var(--muted); }
+
+/* tables */
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { padding: 6px 10px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-weight: 600; color: var(--muted); font-size: 12px; position: sticky; top: 0; background: var(--surface); }
+th.sort { cursor: pointer; }
+th.sort[aria-sort] { color: var(--ink); }
+td.n, th.n { text-align: right; }
+tr.grp th { background: var(--soft); color: var(--ink); text-transform: uppercase; letter-spacing: 0.06em; font-size: 11px; position: static; }
+.matrix td.changed { background: var(--accent-soft); color: var(--ink); font-weight: 500; }
+.matrix th.rowh, .matrix td.rowh { position: sticky; left: 0; background: var(--surface); z-index: 1; font-family: var(--body); color: var(--ink); }
+.matrix td { font-family: var(--mono); }
+.matrix td.none { color: var(--muted); }
+.legendbar { display: flex; flex-wrap: wrap; gap: 6px; }
+@media (max-width: 560px) { h1 { font-size: 28px; } .spark { margin-left: 0; } }
+@media (prefers-reduced-motion: no-preference) { button { transition: background .12s; } }
+</style>
+
+<main>
+  <header class="head">
+    <h1>Laika training log</h1>
+    <p class="lede" id="lede"></p>
+    <div class="facts" id="facts"></div>
+  </header>
+
+  <section id="results">
+    <h2>Result of each run</h2>
+    <p class="lede">The last ten training updates of every run, in the order they were started. Pick a measure. Grey bars come from the idealised simulator, which is not comparable with the rest.</p>
+    <div class="seg" id="metricpick" role="group" aria-label="Measure"></div>
+    <div class="panel"><div class="scroll"><div id="barchart"></div></div><p class="chartnote" id="barnote"></p></div>
+  </section>
+
+  <section id="timeline">
+    <h2>What we ran, in order</h2>
+    <p class="lede">Each run lists what it changed compared with the run it continued from (or, for a fresh start, the run before it). Purple diamonds are things that happened on the real dog.</p>
+    <div id="tl"></div>
+  </section>
+
+  <section id="curves">
+    <h2>How training went</h2>
+    <p class="lede">Training curves against total steps. A run that continued another starts where the first one stopped. Reward is in each run's own units, so compare reward only within one reward design.</p>
+    <div class="seg" id="curvemetric" role="group" aria-label="Curve measure"></div>
+    <div class="legendbar" id="curvepick"></div>
+    <div class="panel"><div class="scroll"><div id="linechart"></div></div><p class="chartnote" id="linenote"></p></div>
+  </section>
+
+  <section id="tablesec">
+    <h2>All runs side by side</h2>
+    <p class="lede">Click a column to sort. Final values are the mean of the last ten updates; eval is the headless test of the finished policy, where one was run.</p>
+    <div class="panel scroll"><table id="tbl"></table></div>
+  </section>
+
+  <section id="settings">
+    <h2>Settings of each run</h2>
+    <p class="lede">Shaded cells differ from the run to their left. A dash means the setting did not exist yet in that run's config.</p>
+    <div class="panel scroll"><table class="matrix" id="matrix"></table></div>
+  </section>
+</main>
+
+<script>
+const D = /*__DATA__*/null;
+const runs = D.runs;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const NS = "http://www.w3.org/2000/svg";
+
+/* ---------- formatting ---------- */
+const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+function when(iso, withTime = true) {
+  const d = new Date(iso);
+  return d.getDate() + " " + MON[d.getMonth()] + (withTime ? " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") : "");
+}
+function dur(s) {
+  if (s == null) return "–";
+  const m = s / 60;
+  if (m < 60) return Math.round(m) + " min";
+  const h = Math.floor(m / 60);
+  return h + " h " + String(Math.round(m - h * 60)).padStart(2, "0") + " min";
+}
+const steps = (n) => n == null ? "–" : (n >= 1e6 ? (n / 1e6).toFixed(2) + " M" : Math.round(n / 1e3) + " k");
+const fx = (d) => (v) => v == null ? "–" : v.toFixed(d);
+function val(v) {
+  if (v === undefined) return "–";
+  if (Array.isArray(v)) return v.every((x) => typeof x === "number") && v.length === 2 ? v[0] + "–" + v[1] : JSON.stringify(v).replace(/,/g, ", ");
+  if (typeof v === "boolean") return v ? "yes" : "no";
+  return String(v);
+}
+const ctrlHz = (r) => r.cfg["sim.sim_hz"] / r.cfg["sim.action_repeat"];
+const survived = (r) => r.final.ep_len == null ? null : 100 * (r.final.ep_len / ctrlHz(r)) / r.cfg["episode.max_seconds"];
+
+/* ---------- measures ---------- */
+const M = [
+  {k: "speed", label: "Forward speed", unit: "m/s", get: (r) => r.final.speed, f: fx(3), curve: "speed",
+    note: "Speed along the walking line, averaged over training episodes. The target was 0.12 m/s in walk06, then 0.06 m/s from walk07 on."},
+  {k: "paw", label: "Paw steps per second", unit: "steps/s", get: (r) => r.final.steps_s, f: fx(2), curve: "steps_s",
+    note: "Real steps: a paw lifted at least 1 cm and carried forward at least 3 cm. The firmware walk makes several per second; low numbers mean shuffling."},
+  {k: "len", label: "Step length", unit: "cm", get: (r) => r.final.step_len == null ? null : r.final.step_len * 100, f: fx(1), curve: null,
+    note: "How far a lifted paw is carried forward relative to the body."},
+  {k: "surv", label: "Episode survived", unit: "%", get: survived, f: fx(0), curve: "ep_len",
+    note: "Average episode length as a share of the maximum. 100% means no falls in the last updates."},
+  {k: "tilt", label: "Mean body tilt", unit: "deg", get: (r) => r.final.tilt == null ? null : r.final.tilt * 180 / Math.PI, f: fx(1), curve: "tilt",
+    note: "Roll and pitch together, averaged over the episode. Laika's own firmware walk measured 5.4 to 5.9 degrees on 30 Nov."},
+  {k: "min", label: "Training time", unit: "min", get: (r) => r.train_s / 60, f: fx(0), curve: null,
+    note: "Wall-clock time of this run only (a continued run counts just its own part)."},
+  {k: "fps", label: "Simulation throughput", unit: "steps/s", get: (r) => r.fps, f: fx(0), curve: null,
+    note: "Environment steps per second across all eight parallel simulators. It fell from about 1,700 to under 400 as the world got heavier, and while other programs used the processor."},
+  {k: "new", label: "New steps", unit: "k", get: (r) => r.new_steps / 1000, f: fx(0), curve: null,
+    note: "Steps trained in this run. A continued run counts only the steps it added."},
+  {k: "rew", label: "Reward (own units)", unit: "", get: (r) => r.final.ep_rew, f: fx(0), curve: "ep_rew",
+    note: "Mean episode reward in that run's own reward design. Do not compare across designs; the reward was rewritten several times."},
+];
+let metric = "speed";
+
+/* ---------- header ---------- */
+(function head() {
+  const total = runs.reduce((a, r) => a + r.new_steps, 0);
+  const secs = runs.reduce((a, r) => a + (r.train_s || 0), 0);
+  const first = runs[0].started, last = runs[runs.length - 1].ended;
+  const running = runs.filter((r) => r.running).map((r) => r.name);
+  $("lede").textContent = "Every policy trained for Laika, the Bittle X V2, from the first speed-only test to the latest reward for a level back. Read from the run folders on " + when(D.generated) + (running.length ? "; " + running.join(", ") + " is still training." : ".");
+  const F = [[runs.length, "training runs"], [(total / 1e6).toFixed(1) + " M", "simulated steps"], [dur(secs), "training time"],
+             [when(first, false) + " – " + when(last, false), "first to latest"]];
+  $("facts").innerHTML = F.map(([b, s]) => '<div class="fact"><b>' + esc(b) + "</b><span>" + esc(s) + "</span></div>").join("");
+})();
+
+/* ---------- svg helpers ---------- */
+function svg(w, h, inner, extra = "") { return '<svg viewBox="0 0 ' + w + " " + h + '" width="' + w + '" height="' + h + '" role="img" ' + extra + ">" + inner + "</svg>"; }
+function nice(max) {
+  if (!(max > 0)) return 1;
+  const p = Math.pow(10, Math.floor(Math.log10(max))), n = max / p;
+  return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p;
+}
+function fmtTick(v) { return Math.abs(v) >= 100 ? Math.round(v).toString() : Math.abs(v) >= 10 ? v.toFixed(0) : Math.abs(v) >= 1 ? v.toFixed(1) : v.toFixed(2).replace(/0+$/, "").replace(/\.$/, ""); }
+
+/* ---------- results bar chart ---------- */
+function drawBars() {
+  const m = M.find((x) => x.k === metric);
+  const W = Math.max(760, runs.length * 50 + 70), H = 300, L = 54, R = 10, T = 18, B = 40;
+  const vals = runs.map((r) => m.get(r));
+  // walk01-walk05 were paid for speed alone and gamed it (skittering, bounding, pushing on sliding paws), so for the
+  // gait measures the scale follows walk06 onward and the earlier bars are cut off at the top.
+  const gait = ["speed", "paw", "len", "tilt"].includes(m.k);
+  const scaleVals = vals.filter((v, i) => v != null && (!gait || runs[i].era >= 2));
+  const top = nice(Math.max(...scaleVals, 0.0001));
+  const band = (W - L - R) / runs.length, bw = Math.min(30, band * 0.66);
+  const y = (v) => T + (H - T - B) * (1 - v / top);
+  let s = "";
+  for (let i = 0; i <= 4; i++) {
+    const v = top * i / 4;
+    s += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '"/><text x="' + (L - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + fmtTick(v) + "</text>";
+  }
+  s += '<text x="' + L + '" y="10">' + esc(m.unit) + "</text>";
+  runs.forEach((r, i) => {
+    const cx = L + band * i + band / 2, v = vals[i];
+    const idealised = r.era === 0;
+    s += '<text x="' + cx + '" y="' + (H - B + 16) + '" text-anchor="middle" style="font-size:10px">' + esc(r.name.replace("walk", "")) + "</text>";
+    if (v == null) { s += '<text x="' + cx + '" y="' + (y(0) - 4) + '" text-anchor="middle">–</text>'; return; }
+    const fill = idealised ? "var(--muted)" : "var(--accent)";
+    const attrs = r.running ? ' fill-opacity=".25" stroke="var(--accent)" stroke-dasharray="3 2"' : idealised ? ' fill-opacity=".45"' : "";
+    const cut = v > top, vv = Math.min(v, top);
+    s += '<rect x="' + (cx - bw / 2) + '" y="' + y(vv) + '" width="' + bw + '" height="' + Math.max(0, y(0) - y(vv)) + '" fill="' + fill + '"' + attrs + '><title>' +
+      esc(r.name + ": " + m.f(v) + " " + m.unit + (cut ? " (off the scale)" : "")) + "</title></rect>";
+    s += '<text x="' + cx + '" y="' + (y(vv) - 4) + '" text-anchor="middle" style="font-size:10px">' + (cut ? "▲" : "") + m.f(v) + "</text>";
+  });
+  s += '<line class="axis" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(0) + '" y2="' + y(0) + '"/>';
+  s += '<text x="' + (W - R) + '" y="' + (H - 6) + '" text-anchor="end">run number (walkNN), oldest first</text>';
+  $("barchart").innerHTML = svg(W, H, s, 'aria-label="' + esc(m.label) + ' by run"');
+  $("barnote").textContent = m.note + (gait ? " Bars marked ▲ run off the scale: walk01 to walk05 were paid for speed alone and gamed it, so their numbers say little about walking." : "") +
+    (runs.some((r) => r.running) ? " Dashed bar: still training." : "");
+}
+function metricPicker() {
+  $("metricpick").innerHTML = M.map((m) => '<button type="button" aria-pressed="' + (m.k === metric) + '" data-k="' + m.k + '">' + esc(m.label) + "</button>").join("");
+  $("metricpick").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; metric = b.dataset.k; metricPicker(); drawBars(); };
+}
+
+/* ---------- timeline ---------- */
+function spark(r) {
+  const c = r.curves.speed; if (!c || c.length < 2) return "";
+  const w = 120, h = 28, xs = c.map((p) => p[0]), ys = c.map((p) => p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y1 = Math.max(...ys, 1e-6);
+  const px = (v) => 2 + (w - 4) * (v - x0) / ((x1 - x0) || 1), py = (v) => h - 3 - (h - 6) * v / y1;
+  const d = c.map((p, i) => (i ? "L" : "M") + px(p[0]).toFixed(1) + " " + py(p[1]).toFixed(1)).join("");
+  const last = c[c.length - 1];
+  return '<span class="spark" title="forward speed during training, peak ' + y1.toFixed(3) + ' m/s">' +
+    svg(w, h, '<path d="' + d + '" fill="none" stroke="var(--accent)" stroke-width="1.5"/><circle cx="' + px(last[0]).toFixed(1) + '" cy="' + py(last[1]).toFixed(1) + '" r="2.4" fill="var(--accent)"/>', 'aria-hidden="true"') + "</span>";
+}
+function changesHtml(r) {
+  if (!r.diff_against) return "";
+  if (!r.diff.length) return '<p class="small muted">Settings identical to ' + esc(r.diff_against) + ".</p>";
+  const li = r.diff.map(([k, a, b]) => '<li><span class="k">' + esc(k) + '</span><span class="old">' + esc(val(a)) + '</span><span class="new">' + esc(val(b)) + "</span></li>");
+  return '<details><summary>' + r.diff.length + " setting" + (r.diff.length === 1 ? "" : "s") + " changed from " + esc(r.diff_against) + '</summary><ul class="changes">' + li.join("") + "</ul></details>";
+}
+function evalHtml(r) {
+  if (!r.eval) return "";
+  const one = (e, name) => e ? name + ": " + e.mean_speed.toFixed(3) + " m/s, " + (e.real_steps_per_s ?? 0).toFixed(1) + " paw steps/s, " + Math.round((e.fell || 0) * 100) + "% falls" : "";
+  return '<p class="evalbox">Headless eval: ' + [one(r.eval.eval, "trained world"), one(r.eval.stress, "stress world")].filter(Boolean).join(" · ") + "</p>";
+}
+function runItem(r) {
+  const f = r.final;
+  const st = [["Steps", r.parent ? steps(r.steps_from) + " → " + steps(r.steps_to) : steps(r.steps_to)], ["Trained", dur(r.train_s)], ["Throughput", r.fps ? Math.round(r.fps) + "/s" : "–"],
+    ["Speed", fx(3)(f.speed) + " m/s"], ["Paw steps", fx(2)(f.steps_s) + "/s"], ["Survived", fx(0)(survived(r)) + "%"]];
+  return '<div class="item ' + (r.group === "archive" ? "archive " : "") + (r.running ? "running" : "") + '"><div class="row1"><span class="runname">' + esc(r.name) + '</span><span class="when">' + when(r.started) + " → " + when(r.ended) + "</span>" +
+    (r.running ? '<span class="tag live">training now</span>' : "") + (r.group === "archive" ? '<span class="tag">archived</span>' : "") +
+    (r.parent ? '<span class="tag">continues ' + esc(r.parent) + "</span>" : "") + "</div>" +
+    '<p class="label">' + esc(r.label || "") + "</p>" + (r.note ? '<p class="note">' + esc(r.note) + "</p>" : "") +
+    '<div class="stats">' + st.map(([k, v]) => '<div class="stat"><b>' + esc(v) + "</b><span>" + k + "</span></div>").join("") + spark(r) + "</div>" +
+    changesHtml(r) + evalHtml(r) + "</div>";
+}
+function timeline() {
+  // runs and real-dog events in one date order
+  const ev = D.real.map((e) => ({t: e.date + "T" + ({"2026-11-14": "12:00", "2026-11-29": "20:00", "2026-11-30": "09:00"}[e.date] || "12:00"), e}));
+  const items = runs.map((r) => ({t: r.started, r})).concat(ev).sort((a, b) => a.t < b.t ? -1 : 1);
+  let out = "", era = -1, open = false;
+  for (const it of items) {
+    if (it.r && it.r.era !== era) {
+      if (open) out += "</div>";
+      era = it.r.era; const E = D.eras[era];
+      out += '<div class="era"><h3>' + esc(E.title) + '</h3><p class="muted small">' + esc(E.line) + '</p></div><div class="rail">'; open = true;
+    }
+    if (!open) { out += '<div class="rail">'; open = true; }
+    out += it.r ? runItem(it.r) :
+      '<div class="item real"><div class="row1"><span class="tag dog">real dog</span><span class="when">' + when(it.e.date, false) + '</span></div><p class="label">' + esc(it.e.text) + "</p></div>";
+  }
+  if (open) out += "</div>";
+  $("tl").innerHTML = out;
+}
+
+/* ---------- curve explorer ---------- */
+const COL = ["var(--c1)", "var(--c2)", "var(--c3)", "var(--c4)", "var(--c5)", "var(--c6)", "var(--c7)", "var(--c8)"];
+let cm = "speed", chosen = ["walk09", "walk10", "walk14", "walk15", "walk16"].filter((n) => runs.some((r) => r.name === n));
+const curveMetrics = M.filter((m) => m.curve);
+function curvePick() {
+  $("curvemetric").innerHTML = curveMetrics.map((m) => '<button type="button" aria-pressed="' + (m.curve === cm) + '" data-k="' + m.curve + '">' + esc(m.label) + "</button>").join("");
+  $("curvemetric").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; cm = b.dataset.k; curvePick(); drawLines(); };
+  $("curvepick").innerHTML = runs.map((r) => {
+    const i = chosen.indexOf(r.name);
+    return '<button type="button" class="chip-btn" aria-pressed="' + (i >= 0) + '" data-n="' + r.name + '"><i style="background:' + (i >= 0 ? COL[i % COL.length] : "var(--line)") + '"></i>' + esc(r.name) + "</button>";
+  }).join("");
+  $("curvepick").onclick = (e) => {
+    const b = e.target.closest("button"); if (!b) return; const n = b.dataset.n, i = chosen.indexOf(n);
+    if (i >= 0) chosen.splice(i, 1); else if (chosen.length < COL.length) chosen.push(n);
+    curvePick(); drawLines();
+  };
+}
+function drawLines() {
+  const m = curveMetrics.find((x) => x.curve === cm);
+  const conv = cm === "tilt" ? (v) => v * 180 / Math.PI : cm === "ep_len" ? null : (v) => v;
+  const sel = chosen.map((n) => runs.find((r) => r.name === n)).filter(Boolean);
+  const W = 860, H = 320, L = 54, R = 14, T = 16, B = 36;
+  if (!sel.length) { $("linechart").innerHTML = '<p class="muted">Pick at least one run above.</p>'; $("linenote").textContent = ""; return; }
+  const series = sel.map((r) => r.curves[cm].map(([x, v]) => [x, cm === "ep_len" ? 100 * (v / ctrlHz(r)) / r.cfg["episode.max_seconds"] : conv(v)]));
+  const xmax = Math.max(...series.flat().map((p) => p[0])), ymax = nice(Math.max(...series.flat().map((p) => p[1]), 1e-6) * 1.05);
+  const ymin = cm === "ep_rew" ? Math.min(0, ...series.flat().map((p) => p[1])) : 0;
+  const x = (v) => L + (W - L - R) * v / xmax, y = (v) => T + (H - T - B) * (1 - (v - ymin) / ((ymax - ymin) || 1));
+  let s = "";
+  for (let i = 0; i <= 4; i++) { const v = ymin + (ymax - ymin) * i / 4; s += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '"/><text x="' + (L - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + fmtTick(v) + "</text>"; }
+  const xt = nice(xmax / 5);
+  for (let v = 0; v <= xmax; v += xt) s += '<line class="axis" x1="' + x(v) + '" x2="' + x(v) + '" y1="' + y(ymin) + '" y2="' + (y(ymin) + 4) + '"/><text x="' + x(v) + '" y="' + (H - 14) + '" text-anchor="middle">' + (v / 1e6).toFixed(v % 1e6 ? 1 : 0) + " M</text>";
+  s += '<text x="' + L + '" y="10">' + esc(m.label + (cm === "ep_len" ? " (%)" : m.unit ? " (" + m.unit + ")" : "")) + "</text>";
+  series.forEach((pts, i) => {
+    const d = pts.map((p, j) => (j ? "L" : "M") + x(p[0]).toFixed(1) + " " + y(p[1]).toFixed(1)).join("");
+    s += '<path d="' + d + '" fill="none" stroke="' + COL[i % COL.length] + '" stroke-width="2" stroke-linejoin="round"><title>' + esc(sel[i].name) + "</title></path>";
+    const e = pts[pts.length - 1]; s += '<circle cx="' + x(e[0]).toFixed(1) + '" cy="' + y(e[1]).toFixed(1) + '" r="3" fill="' + COL[i % COL.length] + '"/>';
+  });
+  s += '<line class="axis" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(ymin) + '" y2="' + y(ymin) + '"/>';
+  $("linechart").innerHTML = svg(W, H, s, 'aria-label="training curves"');
+  $("linenote").textContent = cm === "ep_rew" ? "Reward is not comparable between different reward designs (walk06, walk07, walk08, walk09, walk10, walk15 and walk16 each changed it)." : (cm === "speed" ? "Training episodes, noisy; each point averages a few updates." : "Each point averages a few updates.");
+}
+
+/* ---------- sortable table ---------- */
+const COLS = [
+  ["Run", (r) => r.name, (r) => r.name, false],
+  ["Started", (r) => when(r.started), (r) => r.started, false],
+  ["New steps", (r) => steps(r.new_steps), (r) => r.new_steps, true],
+  ["Trained", (r) => dur(r.train_s), (r) => r.train_s, true],
+  ["Throughput /s", (r) => r.fps ? Math.round(r.fps) : "–", (r) => r.fps, true],
+  ["Speed m/s", (r) => fx(3)(r.final.speed), (r) => r.final.speed, true],
+  ["Paw steps /s", (r) => fx(2)(r.final.steps_s), (r) => r.final.steps_s, true],
+  ["Step cm", (r) => fx(1)(r.final.step_len == null ? null : r.final.step_len * 100), (r) => r.final.step_len, true],
+  ["Survived %", (r) => fx(0)(survived(r)), (r) => survived(r), true],
+  ["Tilt °", (r) => fx(1)(r.final.tilt == null ? null : r.final.tilt * 180 / Math.PI), (r) => r.final.tilt, true],
+  ["Eval speed", (r) => r.eval && r.eval.eval ? fx(3)(r.eval.eval.mean_speed) : "–", (r) => r.eval && r.eval.eval ? r.eval.eval.mean_speed : null, true],
+  ["Eval falls %", (r) => r.eval && r.eval.eval ? Math.round(r.eval.eval.fell * 100) : "–", (r) => r.eval && r.eval.eval ? r.eval.eval.fell : null, true],
+];
+let sortI = 1, sortDir = 1;
+function drawTable() {
+  const rows = runs.slice().sort((a, b) => {
+    const x = COLS[sortI][2](a), y = COLS[sortI][2](b);
+    if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1;
+    return (x < y ? -1 : x > y ? 1 : 0) * sortDir;
+  });
+  $("tbl").innerHTML = "<thead><tr>" + COLS.map((c, i) => '<th class="sort ' + (c[3] ? "n" : "") + '" data-i="' + i + '"' + (i === sortI ? ' aria-sort="' + (sortDir > 0 ? "ascending" : "descending") + '"' : "") + ">" + c[0] + (i === sortI ? (sortDir > 0 ? " ▲" : " ▼") : "") + "</th>").join("") +
+    "</tr></thead><tbody>" + rows.map((r) => "<tr>" + COLS.map((c) => '<td class="' + (c[3] ? "n" : "") + '">' + esc(c[1](r)) + "</td>").join("") + "</tr>").join("") + "</tbody>";
+  $("tbl").querySelector("thead").onclick = (e) => { const th = e.target.closest("th"); if (!th) return; const i = +th.dataset.i; sortDir = i === sortI ? -sortDir : 1; sortI = i; drawTable(); };
+}
+
+/* ---------- settings matrix ---------- */
+const G = [
+  ["Simulator", [["Control rate (Hz)", (r) => ctrlHz(r)], ["sim.sim_hz", "Physics rate (Hz)"], ["sim.action_repeat", "Physics steps per command"], ["servo.max_torque", "Servo torque (N·m)"], ["servo.max_speed", "Servo speed (rad/s)"], ["episode.max_seconds", "Episode length (s)"]]],
+  ["What the policy senses", [["observation.mode", "Observation"], ["observation.rates", "Turn rates from"], ["observation.heading", "Heading input"]]],
+  ["Link to the dog", [["comms.max_target_step_deg", "Largest step per command (°)"], ["comms.latency_s", "Latency (s)"], ["comms.stall_prob", "Stall chance"], ["comms.stall_s", "Stall length (s)"]]],
+  ["Randomised each episode", [["randomize.mass_scale", "Mass ×"], ["randomize.foot_friction", "Paw grip"], ["randomize.torque_scale", "Servo torque ×"], ["randomize.speed_scale", "Servo speed ×"], ["randomize.imu_miss_prob", "Tilt read missing"], ["randomize.imu_angle_noise_rad", "Tilt noise (rad)"], ["reset.yaw_noise_deg", "Start yaw ±(°)"]]],
+  ["Gait and target", [["gait.name", "Rhythm"], ["gait.swing_ratio", "Paw in air (cycle share)"], ["reward.track_speed", "Target speed (m/s)"], ["reward.goal", "Goal"], ["reward.heading_gate_deg", "Heading gate (°)"], ["reward.heading_gate_terms", "Gate cuts"], ["reward.combine", "Penalties combine"], ["reward.penalty_scale", "Penalty scale"]]],
+  ["Reward earned", [["reward.forward_velocity", "Forward velocity"], ["reward.step", "Step"], ["reward.track", "Track speed"], ["reward.stride", "Stride"], ["reward.lift", "Lift"], ["reward.alive", "Alive"]]],
+  ["Reward penalised", [["reward.plant", "Plant"], ["reward.heading", "Heading"], ["reward.yawrate", "Turn rate"], ["reward.cross", "Sideways"], ["reward.bob", "Bob"], ["reward.rock", "Rock"], ["reward.tilt", "Tilt"], ["reward.height", "Height"], ["reward.slip", "Slip"], ["reward.contact", "Contact"], ["reward.stance", "Stance"], ["reward.jerk", "Jerk"], ["reward.energy", "Energy"], ["reward.fall", "Fall"]]],
+  ["Learning", [["ppo.n_envs", "Parallel simulators"], ["ppo.n_steps", "Steps per update each"], ["ppo.batch_size", "Batch size"], ["ppo.learning_rate", "Learning rate"], ["ppo.ent_coef", "Entropy bonus"], ["ppo.log_std_init", "Initial noise (log std)"], ["ppo.gamma", "Discount"], ["ppo.net_arch", "Network"]]],
+];
+function drawMatrix() {
+  let h = '<thead><tr><th class="rowh">Setting</th>' + runs.map((r) => "<th>" + esc(r.name) + "</th>").join("") + "</tr></thead><tbody>";
+  for (const [title, rows] of G) {
+    h += '<tr class="grp"><th class="rowh" colspan="' + (runs.length + 1) + '">' + esc(title) + "</th></tr>";
+    for (const row of rows) {
+      const computed = typeof row[1] === "function";
+      const get = (r) => computed ? row[1](r) : r.cfg[row[0]];
+      const label = computed ? row[0] : row[1];
+      h += '<tr><td class="rowh" title="' + esc(computed ? "" : row[0]) + '">' + esc(label) + "</td>";
+      runs.forEach((r, i) => {
+        const v = get(r), p = i ? get(runs[i - 1]) : v;
+        const ch = i && JSON.stringify(v) !== JSON.stringify(p);
+        h += '<td class="' + (ch ? "changed " : "") + (v === undefined ? "none" : "") + '">' + esc(val(v)) + "</td>";
+      });
+      h += "</tr>";
+    }
+  }
+  $("matrix").innerHTML = h + "</tbody>";
+}
+
+metricPicker(); drawBars(); timeline(); curvePick(); drawLines(); drawTable(); drawMatrix();
+</script>

@@ -134,6 +134,15 @@ class Config:
                            str(PROJECT_ROOT / "models" / "yolov8n.onnx"))
     EYES_CONFIDENCE = float(os.getenv("EYES_CONFIDENCE", "0.45"))
 
+    # Walking policy (policy.py): an exported PPO policy that is observed, never obeyed.
+    # Export with sim/walk_export.py; absent files just make the console toggle say so.
+    WALK_POLICY_DIR = os.getenv("WALK_POLICY_DIR",
+                                str(PROJECT_ROOT / "models" / "walk_policy"))
+    # Letting it drive (policy_drive.py): each console toggle-on walks at most this long, and is
+    # refused below this battery level (a pack that is switched off reads 0 over USB).
+    POLICY_MAX_DURATION_S = float(os.getenv("POLICY_MAX_DURATION_S", "60"))
+    POLICY_MIN_BATTERY_PCT = float(os.getenv("POLICY_MIN_BATTERY_PCT", "25"))
+
     # Mood light: the chainable RGB LED on the satellite (mood.py).
     MOOD_ENABLED = _bool("MOOD_ENABLED", True)
 
@@ -141,14 +150,6 @@ class Config:
     IDLE_ENABLED = _bool("IDLE_ENABLED", True)
     IDLE_SIT_S = float(os.getenv("IDLE_SIT_S", "60"))
     IDLE_REST_S = float(os.getenv("IDLE_REST_S", "120"))
-
-    # Roaming Assistant explorer (PERSONALITY_MODES_BRIEF.md §5, P2 v1): the
-    # frontier picker's stopping conditions. Defaults are the brief's own
-    # "something modest" placeholder (§5.1 point 5) pending open question 1
-    # (tune after watching one real exploration run).
-    ROAMING_SESSION_CAP_S = float(os.getenv("ROAMING_SESSION_CAP_S", "1200"))
-    ROAMING_BATTERY_FLOOR = float(os.getenv("ROAMING_BATTERY_FLOOR", "20"))
-    ROAMING_MIN_SCORE = float(os.getenv("ROAMING_MIN_SCORE", "0.15"))
 
     # Fruitfly drive (PERSONALITY_MODES_BRIEF.md §6.3, F2): where the
     # connectome sim (dog/fruitfly/server.py, a separate process) serves its

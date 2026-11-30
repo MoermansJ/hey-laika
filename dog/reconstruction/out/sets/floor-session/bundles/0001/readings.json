@@ -1,0 +1,113 @@
+{
+  "at": 1792946098.4100296,
+  "bundleId": "0001",
+  "cloud": {
+    "depthM": {
+      "max": 5.72,
+      "mean": 3.69,
+      "min": 0.4
+    },
+    "extentM": {
+      "x": [
+        -3.64,
+        3.04
+      ],
+      "y": [
+        -1.28,
+        2.72
+      ],
+      "z": [
+        0.4,
+        5.72
+      ]
+    },
+    "keptAfterConfidence": 62658,
+    "pixels": 76800,
+    "points": 62658,
+    "rejectedPct": 18.4
+  },
+  "frameBytes": 6918,
+  "frameSize": [
+    320,
+    240
+  ],
+  "id": 2,
+  "inferenceMs": 348.5,
+  "provider": "DmlExecutionProvider",
+  "set": "floor-session",
+  "settings": {
+    "captureIntervalS": 0.0,
+    "confidenceCutoff": 0.05,
+    "edgeReject": 0.1,
+    "farM": 6.0,
+    "frameBaseUrl": "http://localhost:8080",
+    "hfovDeg": 65.0,
+    "minHits": 1,
+    "model": "base",
+    "nearM": 0.4,
+    "persist": true,
+    "pointDensity": 76800,
+    "robotId": "bittle-1",
+    "setName": "floor-session",
+    "source": "adapter",
+    "voxelM": 0.03
+  },
+  "source": "http://localhost:8080/api/robots/bittle-1/eyes/snap",
+  "telemetry": {
+    "battery": 54.8,
+    "behavior": null,
+    "cached": true,
+    "command": "kbalance",
+    "driftM": 10.22,
+    "gated": true,
+    "heading": 93.1,
+    "panDeg": 0.0,
+    "pose": {
+      "driftM": 10.22,
+      "heading": 93.1,
+      "vantage": 2,
+      "x": 1.0,
+      "y": 0.05,
+      "yaw": null,
+      "yawFused": false
+    },
+    "rangeCm": null,
+    "rangeOk": false,
+    "satelliteRssi": -72,
+    "vantage": 2,
+    "wifi": {
+      "aps": [
+        {
+          "bssid": "34:2C:C4:F4:41:8A",
+          "channel": 6,
+          "rssi": -54,
+          "ssid": "fedpol-7187781"
+        },
+        {
+          "bssid": "DC:92:72:50:4C:D7",
+          "channel": 6,
+          "rssi": -71,
+          "ssid": "Telenet8552808"
+        },
+        {
+          "bssid": "68:02:B8:52:08:24",
+          "channel": 11,
+          "rssi": -87,
+          "ssid": "telenet-3C2E6C3"
+        },
+        {
+          "bssid": "12:7B:44:AF:45:91",
+          "channel": 3,
+          "rssi": -93,
+          "ssid": "dd-wrt"
+        }
+      ],
+      "at": 1792946020.3515446,
+      "sampleId": 593
+    },
+    "x": 1.0,
+    "y": 0.05,
+    "yaw": null
+  },
+  "totalMs": 617.6
+}

@@ -36,7 +36,7 @@ class GetRobotModeUseCaseTest {
 
     @Test
     void givenAStoredMode_whenExecuted_thenItIsReturnedAsIs() {
-        var stored = new RobotMode("bittle-1", OperatingMode.ROAMING, Instant.now(), "gui");
+        var stored = new RobotMode("bittle-1", OperatingMode.FRUITFLY, Instant.now(), "gui");
         when(modes.find("bittle-1")).thenReturn(Optional.of(stored));
 
         var result = useCase.execute("bittle-1");

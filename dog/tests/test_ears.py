@@ -115,6 +115,29 @@ def test_dropped_packets_are_counted():
     assert ears.stats["dropped"] == 3
 
 
+class FakeSatellite:
+    def __init__(self, host=""):
+        self.host = host
+
+
+def test_note_sender_tracks_the_satellites_current_address():
+    # The UDP source address is how the adapter notices the satellite
+    # joined a different network (e.g. the owner's phone hotspot) without
+    # anyone updating SATELLITE_HOST by hand.
+    satellite = FakeSatellite(host="192.168.0.189")
+    ears = EarsService(CapturingBinder(), transcriber=FakeTranscriber("x"),
+                       satellite=satellite)
+    ears._note_sender("192.168.0.189")   # unchanged: no-op
+    assert satellite.host == "192.168.0.189"
+    ears._note_sender("172.20.10.5")     # the satellite moved to the hotspot
+    assert satellite.host == "172.20.10.5"
+
+
+def test_note_sender_is_a_noop_without_a_satellite_client():
+    ears = EarsService(CapturingBinder(), transcriber=FakeTranscriber("x"))
+    ears._note_sender("192.168.0.189")   # must not raise
+
+
 def test_wake_without_motion_intent_starts_a_conversation():
     init_db()
     binder = CapturingBinder()

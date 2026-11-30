@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Walk</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2240%22 fill=%22%233498db%22/></svg>">
+  <link rel="stylesheet" href="console.css">
+  <style>
+    /* Two ways to make Laika walk, side by side: the firmware's default walk and a trained policy. Adapter toggles below. */
+    .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0.9rem; margin-bottom: 0.9rem; }
+    .walkcard { display: flex; flex-direction: column; gap: 0.7rem; }
+    .play { font-size: 2.2rem; padding: 2rem 1rem; width: 100%; letter-spacing: 0.04em; font-family: var(--font-display); }
+    .play .chip { font-family: 'Share Tech Mono', monospace; font-size: 0.8rem; vertical-align: middle; margin-left: 0.6rem; }
+    .sense-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    #senses-row { margin-bottom: 0.9rem; }
+    .sense-card { cursor: pointer; opacity: 0.55; }
+    .sense-card.active { opacity: 1; background: rgba(77,255,140,0.16); border-color: var(--good); color: var(--good); }
+    .row label.small input { margin-left: 0.2rem; }
+    #camera-img { display: block; width: 100%; max-width: 720px; border-radius: 6px; border: 1px solid var(--ring); }
+    #pol-select { flex: 1 1 11rem; min-width: 0; }
+    .walkbar { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .toast { position: fixed; right: 1rem; bottom: 1rem; max-width: 26rem; background: var(--surface);
+      border: 1px solid var(--ring); border-radius: 8px; padding: 0.6rem 0.9rem; display: none; z-index: 20; }
+    .toast.err { border-color: var(--critical); color: var(--critical); }
+  </style>
+  <script src="common.js"></script>
+</head>
+<body>
+  <div class="walkbar">
+    <select id="robot-select" title="Robot"></select>
+    <span id="mode-chip" class="chip">…</span>
+    <span id="batt-chip" class="chip">battery …</span>
+  </div>
+
+  <div class="two">
+    <section class="card walkcard" id="petoi-card">
+      <button id="btn-petoi" class="primary play" title="The firmware's own walk, played once from start to finish">▶ Default</button>
+    </section>
+
+    <section class="card walkcard" id="policy-card">
+      <button id="btn-policy" class="primary play" disabled>▶ Policy <span id="pol-chip" class="chip">…</span></button>
+      <div class="row">
+        <select id="pol-select" title="Which trained policy to play" disabled></select>
+        <label class="small">seconds <input id="pol-secs" type="number" min="2" max="60" value="10"></label>
+      </div>
+    </section>
+  </div>
+
+  <section class="card" id="senses-row">
+    <h2>Controls</h2>
+    <div class="sense-row" id="sense-options">
+      <button type="button" class="sense-card" data-domain="/eyes">Camera</button>
+      <button type="button" class="sense-card" data-domain="/ears">Microphone</button>
+      <button type="button" class="sense-card" data-domain="/senses/range">Distance sensor</button>
+      <button type="button" class="sense-card" data-domain="/senses">WiFi sniffer</button>
+      <button type="button" class="sense-card" data-domain="/mouth">Speaker</button>
+      <button type="button" class="sense-card" data-domain="/mood/led">LED</button>
+    </div>
+  </section>
+
+  <section class="card" id="camera-card">
+    <h2>Camera</h2>
+    <img id="camera-img" alt="Live camera feed" style="display:none">
+    <div id="camera-note" class="empty"></div>
+  </section>
+
+  <script>
+    "use strict";
+    const $ = (s) => document.querySelector(s);
+
+    const state = {
+      robotId: null, base: null,
+      mode: "idle",            // idle | petoi | policy
+      modeSince: 0, sawActive: false,
+      models: [], active: null,
+      lastStop: null, drive: null,
+    };
+
+    const num = (id) => Math.max(2, Math.min(60, Number($(id).value) || 10));
+    const modelNo = (id) => Number(String(id).replace(/\D/g, "")) || 0;
+
+    async function api(path, options) { return hlApi(state.base, path, options); }
+    function post(path, body) {
+      return api(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body ?? {}) });
+    }
+
+    // ------------------------------------------------------------------ rendering
+    function render() {
+      const busy = state.mode !== "idle";
+      const driving = state.mode === "policy";
+      $("#btn-petoi").disabled = busy;
+      $("#btn-policy").disabled = busy || !state.models.length;
+      $("#pol-select").disabled = driving || !state.models.length;
+      $("#pol-secs").disabled = busy;
+
+      $("#pol-chip").textContent = state.active ?? "no policy";
+      $("#pol-chip").className = "chip " + (state.active ? "on" : "bad");
+    }
+
+    // ------------------------------------------------------------------ polling
+    async function refresh() {
+      let policy;
+      try { policy = await api("/policy?limit=1"); } catch { return; }
+      state.drive = policy.drive;
+      state.active = policy.run ?? state.active;
+      if (state.mode === "policy") {
+        if (policy.drive.active) state.sawActive = true;
+        else if (state.sawActive || Date.now() - state.modeSince > 4000) {
+          state.mode = "idle";
+          state.lastStop = policy.drive.lastStop?.reason ?? null;
+        }
+      }
+      if (state.mode === "petoi") {
+        try {
+          const fw = await api("/firmware-walk");
+          if (fw.active) state.sawActive = true;
+          else if (state.sawActive || Date.now() - state.modeSince > 4000) {
+            state.mode = "idle";
+            state.lastStop = fw.lastStop?.reason ?? null;
+          }
+        } catch { /* keep the last state until the next poll */ }
+      }
+      render();
+    }
+
+    async function refreshStatus() {
+      try {
+        const s = await api("/status");
+        const b = s.battery;
+        $("#batt-chip").textContent = b == null ? "battery –" : `battery ${Math.round(b)}%`;
+        $("#batt-chip").className = "chip " + (b == null ? "warn" : b < 25 ? "bad" : "on");
+        $("#mode-chip").textContent = s.mode ?? "…";
+        $("#mode-chip").className = "chip " + (s.mode === "mock" ? "warn" : "on");
+        $("#mode-chip").title = s.mode === "mock" ? "Adapter is in mock mode: no hardware will move" : "";
+      } catch { $("#batt-chip").textContent = "adapter unreachable"; $("#batt-chip").className = "chip bad"; }
+    }
+
+    async function loadModels() {
+      try {
+        const d = await api("/policy/models");
+        state.models = [...d.models].sort((a, b) => modelNo(b.id) - modelNo(a.id));
+        state.active = d.active;
+        const latest = state.models[0]?.id;
+        $("#pol-select").innerHTML = state.models.map((m) =>
+          `<option value="${esc(m.id)}">${esc(m.id)}${m.id === latest ? " (latest)" : ""}</option>`).join("");
+        if (state.active) $("#pol-select").value = state.active;
+      } catch (err) { hlToast(`Cannot list policies: ${err.message}`, true); }
+      render();
+    }
+
+    // ------------------------------------------------------------------ actions
+    function begin(mode) {
+      state.mode = mode; state.modeSince = Date.now();
+      state.sawActive = false; state.lastStop = null;
+      render();
+    }
+
+    // The firmware's own walk: the adapter stands her up, sends `kwkF` once and stands her up after.
+    // It cannot be interrupted, so the page just waits for it to end.
+    async function playPetoi() {
+      begin("petoi");
+      try {
+        await post("/firmware-walk", { enabled: true });
+      } catch (err) {
+        state.mode = "idle"; state.lastStop = null;
+        hlToast(err.message, true); render();
+      }
+    }
+
+    async function playPolicy() {
+      const secs = num("#pol-secs");
+      begin("policy");
+      try {
+        await post("/policy/drive", { enabled: true, maxDurationS: secs });
+      } catch (err) {
+        state.mode = "idle"; state.lastStop = null;
+        hlToast(err.message, true); render();
+      }
+    }
+
+    async function pickPolicy() {
+      const id = $("#pol-select").value;
+      try {
+        const d = await post("/policy/model", { id });
+        state.active = d.active;
+      } catch (err) {
+        hlToast(err.message, true);
+        $("#pol-select").value = state.active ?? "";
+      }
+      render();
+    }
+
+    // ------------------------------------------------------------------ adapter toggles (the home page's Adapters row)
+    // statusPath/field say where "on" is read; the camera posts its flag to /config, the others hit /enable or /disable.
+    const SENSES = [
+      { domain: "/eyes", statusPath: "/eyes", field: "enabled", configEndpoint: true },
+      { domain: "/ears", statusPath: "/ears", field: "enabled" },
+      { domain: "/senses/range", statusPath: "/senses/range/status", field: "gated", invert: true },
+      { domain: "/senses", statusPath: "/senses", field: "enabled" },
+      { domain: "/mouth", statusPath: "/mouth", field: "userEnabled" },
+      { domain: "/mood/led", statusPath: "/mood", field: "userEnabled" },
+    ];
+    const senseOn = (cfg, body) => (cfg.invert ? !body[cfg.field] : !!body[cfg.field]);
+
+    async function refreshSenses() {
+      await Promise.all(SENSES.map(async (cfg) => {
+        const btn = document.querySelector(`#sense-options .sense-card[data-domain="${cfg.domain}"]`);
+        try { btn.classList.toggle("active", senseOn(cfg, await api(cfg.statusPath))); } catch { /* offline: keep last state */ }
+      }));
+    }
+
+    async function toggleSense(e) {
+      const btn = e.target.closest(".sense-card");
+      const cfg = btn && SENSES.find((s) => s.domain === btn.dataset.domain);
+      if (!cfg) return;
+      const turningOn = !btn.classList.contains("active");
+      btn.disabled = true;
+      try {
+        const body = cfg.configEndpoint
+          ? await post(`${cfg.domain}/config`, { enabled: turningOn })
+          : await api(`${cfg.domain}/${turningOn ? "enable" : "disable"}`, { method: "POST" });
+        btn.classList.toggle("active", senseOn(cfg, body));
+      } catch (err) { hlToast(`${btn.textContent}: ${err.message}`, true); }
+      btn.disabled = false;
+    }
+
+    // ------------------------------------------------------------------ camera (the satellite's cached snapshot, as on the console)
+    async function refreshCamera() {
+      const img = $("#camera-img"), note = $("#camera-note");
+      const show = (text) => { img.style.display = "none"; note.style.display = ""; note.textContent = text; };
+      let eyes;
+      try { eyes = await api("/eyes"); } catch { show("adapter offline"); return; }
+      if (!eyes.configured) { show("no camera configured"); return; }
+      if (!eyes.streaming) { show("no signal"); return; }
+      note.style.display = "none";
+      img.style.display = "";
+      img.src = `${state.base}/eyes/snap?t=${Date.now()}`;
+    }
+
+    // ------------------------------------------------------------------ boot
+    async function boot() {
+      let page;
+      try { page = await hlPage({ onRobotChange: (id) => { setRobot(id); } }); }
+      catch (err) { hlToast(`Orchestrator unreachable: ${err.message}`, true); return; }
+      if (!page.robotId) return;
+      setRobot(page.robotId);
+      $("#btn-petoi").onclick = playPetoi;
+      $("#btn-policy").onclick = playPolicy;
+      $("#pol-select").onchange = pickPolicy;
+      $("#sense-options").onclick = toggleSense;
+      hlPoll(refresh, 400);
+      hlPoll(refreshStatus, 5000);
+      hlPoll(refreshSenses, 5000);
+      hlPoll(refreshCamera, 700);
+    }
+
+    function setRobot(id) {
+      state.robotId = id; state.base = `/api/robots/${id}`;
+      state.mode = "idle"; state.models = [];
+      loadModels(); refreshStatus();
+    }
+
+    boot();
+  </script>
+</body>
+</html>

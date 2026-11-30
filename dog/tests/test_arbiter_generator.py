@@ -138,3 +138,22 @@ def test_queue_accepts_ten_lower_priority_submissions_then_rejects_the_eleventh(
     assert [r["status"] for r in results[:10]] == ["queued"] * 10
     assert results[10] == {"status": "rejected", "reason": "queue full"}
     assert wait_idle(arbiter)
+
+
+def test_generator_step_with_joints_goes_to_move_joints_and_failure_is_reported_to_the_generator():
+    ctrl, arbiter = build()
+    calls, failures = [], []
+    ctrl.move_joints = lambda moves: (calls.append(list(moves)), len(calls) < 2)[1]
+
+    def steps():
+        first = {"joints": [(12, 40), (13, 40)], "settleS": 0}
+        yield first
+        failures.append(first.get("failed", False))
+        second = {"joints": [(12, 30)], "settleS": 0}
+        yield second
+        failures.append(second.get("failed", False))
+
+    arbiter.submit_generator("joint_probe", steps)
+    assert wait_idle(arbiter)
+    assert calls == [[(12, 40), (13, 40)], [(12, 30)]]
+    assert failures == [False, True]

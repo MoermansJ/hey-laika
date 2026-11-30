@@ -187,7 +187,8 @@ class EarsService:
                  min_utterance_s: float = 0.4, clock=time.time, satellite=None):
         self.binder = event_binder
         self.transcriber = transcriber
-        self.satellite = satellite   # optional: set_user_enabled() mutes the satellite's mic too
+        self.satellite = satellite   # optional: set_user_enabled() mutes the satellite's mic too;
+                                      # its .host is also kept current from the UDP stream, see _note_sender
         self.user_enabled = True
         # Optional faster model for the always-on wake path; the accurate one
         # then only runs on the request a conversation is waiting for.
@@ -510,6 +511,19 @@ class EarsService:
                 session.commit()
             return row.to_dict()
 
+    def _note_sender(self, host: str) -> None:
+        """Auto-track the satellite's current address from its UDP source
+        IP: it changes whenever the satellite joins a different network
+        (e.g. the owner's phone hotspot instead of the home router), and the
+        adapter hears from it every 20 ms whenever the mic is streaming, so
+        this self-heals faster than anyone would update SATELLITE_HOST by
+        hand. No authentication on this LAN, so no authentication here
+        either -- same trust level as the rest of the UDP audio path."""
+        if self.satellite is not None and host and host != self.satellite.host:
+            logger.info("Ears: satellite address %s -> %s",
+                        self.satellite.host or "(unset)", host)
+            self.satellite.host = host
+
     def _udp_loop(self) -> None:
         sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         sock.settimeout(0.5)
@@ -522,12 +536,13 @@ class EarsService:
         logger.info("Ears: listening for PCM on udp/%s", self.udp_port)
         while not self._stop.is_set():
             try:
-                datagram, _addr = sock.recvfrom(4096)
+                datagram, addr = sock.recvfrom(4096)
             except socket.timeout:
                 self.flush_if_silent()
                 continue
             except OSError:
                 break
+            self._note_sender(addr[0])
             self.feed_packet(datagram)
         sock.close()
 

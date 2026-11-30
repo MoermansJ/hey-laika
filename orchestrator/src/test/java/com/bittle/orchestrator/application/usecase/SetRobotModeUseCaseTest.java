@@ -50,18 +50,6 @@ class SetRobotModeUseCaseTest {
     }
 
     @Test
-    void givenRoamingTarget_whenExecuted_thenTheLoopIsStoppedInsteadOfStarted() {
-        when(loops.loop("bittle-1")).thenReturn(loop);
-
-        var result = useCase.execute("bittle-1", OperatingMode.ROAMING, "gui");
-
-        verify(loop).stop();
-        verify(loop, never()).start();
-        verify(adapter).post(LAIKA, "/mode", Map.of("mode", "roaming"));
-        assertThat(result.mode()).isEqualTo(OperatingMode.ROAMING);
-    }
-
-    @Test
     void givenFruitflyTarget_whenExecuted_thenTheLoopIsStoppedAndTheAdapterToldFruitfly() {
         when(loops.loop("bittle-1")).thenReturn(loop);
 

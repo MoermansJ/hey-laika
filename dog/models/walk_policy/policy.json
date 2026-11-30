@@ -1,0 +1,72 @@
+{
+  "run": "walk17",
+  "label": "walk17: walk16 resumed 1.5M steps for slippery floors (wood): foot_friction 0.25-0.6, roll counts 3x pitch in the tilt penalty (roll_weight 3). Same fitted world otherwise. 2026-11-30",
+  "observationMode": "imu_commands_clock",
+  "inputs": [
+    "roll",
+    "pitch",
+    "roll_rate",
+    "pitch_rate",
+    "yaw_rate",
+    "prev1_LB_shoulder",
+    "prev1_LB_knee",
+    "prev1_LF_shoulder",
+    "prev1_LF_knee",
+    "prev1_RB_shoulder",
+    "prev1_RB_knee",
+    "prev1_RF_shoulder",
+    "prev1_RF_knee",
+    "prev2_LB_shoulder",
+    "prev2_LB_knee",
+    "prev2_LF_shoulder",
+    "prev2_LF_knee",
+    "prev2_RB_shoulder",
+    "prev2_RB_knee",
+    "prev2_RF_shoulder",
+    "prev2_RF_knee",
+    "prev3_LB_shoulder",
+    "prev3_LB_knee",
+    "prev3_LF_shoulder",
+    "prev3_LF_knee",
+    "prev3_RB_shoulder",
+    "prev3_RB_knee",
+    "prev3_RF_shoulder",
+    "prev3_RF_knee",
+    "clock_sin",
+    "clock_cos",
+    "heading_error"
+  ],
+  "joints": [
+    "LB_shoulder",
+    "LB_knee",
+    "LF_shoulder",
+    "LF_knee",
+    "RB_shoulder",
+    "RB_knee",
+    "RF_shoulder",
+    "RF_knee"
+  ],
+  "controlHz": 10.0,
+  "clock": {
+    "periodS": 1.0,
+    "swingRatio": 0.25,
+    "swingStart": [
+      0.0,
+      0.25,
+      0.5,
+      0.75
+    ]
+  },
+  "pose": {
+    "nominalShoulderDeg": 30.0,
+    "nominalKneeDeg": 30.0,
+    "actionScaleDeg": 35.0,
+    "limitLoDeg": -15.0,
+    "limitHiDeg": 75.0
+  },
+  "servoQuantumDeg": 1.0,
+  "maxTargetStepDeg": 12.0,
+  "ratesFrom": "differenced",
+  "goal": "world",
+  "exportCheckMaxAbsDiff": 4.440892098500626e-16
+}

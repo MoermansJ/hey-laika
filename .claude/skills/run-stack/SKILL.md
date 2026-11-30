@@ -92,8 +92,8 @@ curl -s -X POST localhost:8080/api/robots/bittle-2/mode/fruitfly
 curl -s "localhost:8080/api/robots/bittle-2/actions/feed?limit=10"
 ```
 
-To fill the arbiter's pending queue (which stays empty in Fruitfly/Roaming,
-since those are single generators), submit several *distinct* behaviors fast —
+To fill the arbiter's pending queue (which stays empty in Fruitfly or while
+`navigate` runs, since those are single generators), submit several *distinct* behaviors fast —
 duplicate names are rejected, so reuse of one name will not stack:
 
 ```bash

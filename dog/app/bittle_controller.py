@@ -180,6 +180,16 @@ class BaseBittleController(ABC):
         """Move joints simultaneously; not supported on this transport."""
         return False
 
+    def move_joints_and_read(self, moves: list[tuple[int, int]]) -> tuple[bool, list[str] | None]:
+        """A joint move followed by a `gp` tilt read: (moved, the read's output lines).
+
+        Default: two exchanges. The WiFi controller sends both in ONE frame, which costs the
+        firmware one ~100 ms task slot instead of two (the walking policy's 10 Hz loop needs that).
+        The lines hold no tilt when the firmware printed none (it prints at most every 200 ms)."""
+        if not self.move_joints(moves):
+            return False, None
+        return True, self.query("gp")
+
     def read_joint_angles(self) -> list[int] | None:
         """Current firmware-target angles (16 values); None if unsupported.
 
@@ -666,8 +676,9 @@ class WiFiBittleController(BaseBittleController):
             finally:
                 self._lock.release()
 
-    def _transact(self, command: str, timeout: float) -> list[str] | None:
-        """Send one command frame and wait for its completed/error reply.
+    def _transact(self, command: str | list[str], timeout: float) -> list[str] | None:
+        """Send one command frame (one command, or a list run in order by the one task) and wait for
+        its completed/error reply.
 
         Holds the lock for the whole exchange (single connection, and the
         firmware runs one web task at a time). Returns the results lines on
@@ -683,7 +694,7 @@ class WiFiBittleController(BaseBittleController):
                 self._ws.send(json.dumps({
                     "type": "command",
                     "taskId": task_id,
-                    "commands": [command],
+                    "commands": [command] if isinstance(command, str) else list(command),
                     "timestamp": int(time.time() * 1000),
                 }))
             except Exception as exc:
@@ -871,6 +882,36 @@ class WiFiBittleController(BaseBittleController):
         self.last_motion_at = time.time()
         self.commands_sent += 1
         return True
+
+    def move_joints_and_read(self, moves: list[tuple[int, int]]) -> tuple[bool, list[str] | None]:
+        """The joint move and a `gp` read in one WebSocket frame: one firmware task, ~100 ms
+        (measured 2026-11-29: a move then a separate read costs ~200 ms). Never re-sent: a move
+        that may have reached the firmware must not run twice."""
+        import base64
+
+        if not moves:
+            return True, self.query("gp")
+        for index, angle in moves:
+            if index not in PHYSICAL_JOINTS:
+                raise ValueError(f"invalid joint index {index}")
+            if not INT8_MIN <= angle <= INT8_MAX:
+                raise ValueError(f"angle {angle} outside {INT8_MIN}..{INT8_MAX}")
+        payload = b"I" + b"".join(struct.pack("bb", i, a) for i, a in moves)
+        commands = ["b64:" + base64.b64encode(payload).decode("ascii"), "gp"]
+        try:
+            with self._lock:
+                if self._ws is None and not self.connect():
+                    return False, None
+                lines = self._transact(commands, _TIMEOUT_DEFAULT)
+        except Exception as exc:
+            logger.warning("WiFi move+read failed: %s", exc)
+            return False, None
+        if lines is None:
+            return False, None
+        self.last_command = "I " + " ".join(f"{i}:{a}" for i, a in moves)
+        self.last_motion_at = time.time()
+        self.commands_sent += 2
+        return True, lines
 
     def read_joint_angles(self) -> list[int] | None:
         results = self._send("j", _TIMEOUT_DEFAULT)

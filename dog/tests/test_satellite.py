@@ -57,6 +57,29 @@ def test_set_led_rejects_unknown_effect():
         client.set_led(1, 2, 3, effect="rainbow")
 
 
+def test_set_wifi_names_params():
+    session = FakeSession([FakeResponse(payload={"slot1": "home"})])
+    client = SatelliteClient("10.0.0.9", session=session)
+    client.set_wifi(2, "MyHotspot", "s3cr3t")
+    url, params, _ = session.calls[0]
+    assert url == "http://10.0.0.9/wifi"
+    assert params == {"slot": 2, "ssid": "MyHotspot", "password": "s3cr3t"}
+
+
+def test_set_wifi_rejects_bad_slot():
+    client = SatelliteClient("10.0.0.9", session=FakeSession())
+    with pytest.raises(ValueError):
+        client.set_wifi(3, "ssid", "pass")
+
+
+def test_wifi_reads_both_slots():
+    session = FakeSession([FakeResponse(payload={"slot1": "home", "slot2": "hotspot"})])
+    client = SatelliteClient("10.0.0.9", session=session)
+    assert client.wifi() == {"slot1": "home", "slot2": "hotspot"}
+    url, params, _ = session.calls[0]
+    assert url == "http://10.0.0.9/wifi" and params is None
+
+
 def test_snapshot_requires_a_jpeg():
     session = FakeSession([FakeResponse(content=b"<html>nope"),
                            FakeResponse(content=b"\xff\xd8\xff\xe0data")])

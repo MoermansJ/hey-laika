@@ -1,0 +1,73 @@
+{
+  "at": 1793106913.4945154,
+  "manifest": "validation-run",
+  "ply": "F:\\projects\\robot\\dog\\reconstruction\\out\\runs\\1793106913441\\room.ply",
+  "room": {
+    "agreement": {
+      "max": 3,
+      "mean": 1.42
+    },
+    "extentM": {
+      "x": [
+        -3.61,
+        3.02
+      ],
+      "y": [
+        -1.18,
+        2.73
+      ],
+      "z": [
+        0.46,
+        5.78
+      ]
+    },
+    "frames": 3,
+    "headingDeg": {
+      "max": 0.0,
+      "min": 0.0,
+      "sweptDeg": 0.0
+    },
+    "minHits": 1,
+    "points": 63139,
+    "pointsBeforeMerge": 192171,
+    "scale": {
+      "anglesOffered": 0,
+      "anglesUsed": 0,
+      "farM": 6.0,
+      "nearM": 0.4,
+      "rejected": {
+        "gated": 0,
+        "miss": 0,
+        "none": 3
+      },
+      "source": "placeholder"
+    },
+    "skippedOtherVantages": 0,
+    "span": [
+      0.167,
+      10.098
+    ],
+    "vantage": 2,
+    "voxelM": 0.03,
+    "yawKnown": 0
+  },
+  "runId": "1793106913441",
+  "set": "floor-session",
+  "settings": {
+    "captureIntervalS": 0.0,
+    "confidenceCutoff": 0.05,
+    "edgeReject": 0.1,
+    "farM": 6.0,
+    "frameBaseUrl": "http://localhost:8080",
+    "hfovDeg": 65.0,
+    "minHits": 1,
+    "model": "small",
+    "nearM": 0.4,
+    "persist": true,
+    "pointDensity": 76800,
+    "robotId": "bittle-1",
+    "setName": "session",
+    "source": "fixture",
+    "voxelM": 0.03
+  }
+}

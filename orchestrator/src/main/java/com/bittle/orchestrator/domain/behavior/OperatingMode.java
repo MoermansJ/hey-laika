@@ -3,7 +3,6 @@ package com.bittle.orchestrator.domain.behavior;
 public enum OperatingMode {
 
     STATIONARY("stationary"),
-    ROAMING("roaming"),
     FRUITFLY("fruitfly"),
     PHONE("phone");
 

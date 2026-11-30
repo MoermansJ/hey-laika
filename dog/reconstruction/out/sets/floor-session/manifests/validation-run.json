@@ -1,0 +1,22 @@
+{
+  "name": "validation-run",
+  "points": [
+    {
+      "bundleId": "0000",
+      "enabled": true,
+      "index": 0
+    },
+    {
+      "bundleId": "0001",
+      "enabled": true,
+      "index": 1
+    },
+    {
+      "bundleId": "0002",
+      "enabled": true,
+      "index": 2
+    }
+  ],
+  "set": "floor-session",
+  "updatedAt": 1793106909.5605283
+}

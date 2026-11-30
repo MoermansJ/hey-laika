@@ -203,17 +203,6 @@
               "conversation, questions, company — whenever you want the " +
               "safest default with no chance of her wandering off.",
         built: true, icon: "stationary" },
-      { id: "roaming", title: "Roaming Assistant",
-        blurb: "Walks the apartment on her own, extends the map, and drops " +
-               "a photo + description wherever she stops to look. See it on the Map tab.",
-        info: "<b>What it does:</b> she picks unexplored edges of the map, " +
-              "walks to each one, stands, photographs it and logs a " +
-              "collection point (photo + caption) pinned to the map. She " +
-              "still answers a wake word mid-walk.<br><br>" +
-              "<b>Use it for:</b> mapping a new room, or checking in on " +
-              "the apartment while you're out — review what she saw " +
-              "afterward on the Map tab's collection points.",
-        built: true, icon: "roaming" },
       { id: "fruitfly", title: "Fruitfly",
         blurb: "A simulated fly connectome drives her instead of you. No chat, " +
                "no manual control while it runs — only an exit button.",
@@ -328,39 +317,6 @@
       hctx.beginPath(); hctx.ellipse(jx + 5, jy - 3, 6, 3, 0.5, 0, Math.PI * 2); hctx.fill();
     }
 
-    // Classic radar/sonar scope: fixed range rings + a sweep line whose
-    // fading trail is built from wedges swept AROUND the center (not a
-    // straight gradient, which faded the wrong axis). Angle comes from
-    // (t % period)/period so one revolution is always exactly `period` ms
-    // with no seam at the wrap.
-    function drawRadarDome(hctx, t) {
-      drawDome(hctx);
-      const cx = 80, cy = 100, r = 40;
-
-      hctx.strokeStyle = "rgba(150,255,190,0.35)"; hctx.lineWidth = 1;
-      [14, 27, 40].forEach(function (rr) {
-        hctx.beginPath(); hctx.arc(cx, cy, rr, 0, Math.PI * 2); hctx.stroke();
-      });
-      hctx.fillStyle = "rgba(150,255,190,0.6)"; dot(hctx, cx, cy, 1.6);
-
-      const period = 4200;
-      const ang = (((t % period) + period) % period) / period * Math.PI * 2;
-      const trail = 1.15, slices = 16;
-      for (let i = 0; i < slices; i++) {
-        const a0 = ang - trail * (i / slices);
-        const a1 = ang - trail * ((i + 1) / slices);
-        const alpha = 0.8 * (1 - i / slices);
-        hctx.beginPath(); hctx.moveTo(cx, cy); hctx.arc(cx, cy, r, a0, a1, true); hctx.closePath();
-        hctx.fillStyle = "rgba(150,255,190," + alpha.toFixed(2) + ")";
-        hctx.fill();
-      }
-      hctx.strokeStyle = "rgba(200,255,220,0.95)"; hctx.lineWidth = 1.5;
-      hctx.beginPath(); hctx.moveTo(cx, cy); hctx.lineTo(cx + Math.cos(ang) * r, cy + Math.sin(ang) * r); hctx.stroke();
-
-      hctx.fillStyle = "rgba(200,255,220,0.8)";
-      dot(hctx, cx + 18, cy - 8, 2.2); dot(hctx, cx - 14, cy + 10, 1.8);
-    }
-
     // A raised palm with five fingers, one lifting at a time in sequence —
     // a small nod to "she's counting fingers" without needing a digit glyph.
     function drawHand(hctx, t) {
@@ -380,13 +336,9 @@
       });
     }
 
-    // Roaming defaults to the matched-triptych radar reading (all three jars
-    // stay sealed); the open-jar/pawprint-trail alternative is one function
-    // swap away if the other reading wins instead.
     const ICON_DRAW = {
       stationary: function (hctx, t) { drawDome(hctx); drawBrain(hctx, t); },
       fruitfly:   function (hctx, t) { drawDome(hctx); drawFly(hctx, t); },
-      roaming:    function (hctx, t) { drawRadarDome(hctx, t); },
       phone:      function (hctx, t) { drawDome(hctx); drawHand(hctx, t); },
     };
 

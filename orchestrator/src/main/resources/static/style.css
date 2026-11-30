@@ -147,6 +147,36 @@ code { background: rgba(77,255,140,0.1); padding: 0.1rem 0.3rem; border-radius: 
   cursor: pointer;
 }
 
+/* WiFi credentials panel: shares the devmode-group/devmode-settings pill +
+   dropdown shell, but its rows are a label+field, not a button. */
+#wifi-group { margin-left: 0.6rem; }
+
+.wifi-settings { width: 15rem; }
+
+.wifi-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.8rem;
+  color: var(--text-light);
+}
+.wifi-field select,
+.wifi-field input {
+  font: inherit;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--text);
+}
+
+.wifi-settings .devmode-setting {
+  padding: 0.75rem 1rem;
+  text-align: center;
+}
+
 /* ---------- landing (fleet picker) ---------- */
 
 .landing {

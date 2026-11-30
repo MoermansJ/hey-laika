@@ -275,6 +275,7 @@ async function startRobot() {
   const base = `/api/robots/${state.robotId}`;
   state.cards.push(hlSensesStrip($("#senses-strip"), base));
   state.cards.push(hlMoodCard($("#mood-card"), base));
+  state.cards.push(hlPolicyCard($("#policy-card"), base));
 }
 
 async function boot() {

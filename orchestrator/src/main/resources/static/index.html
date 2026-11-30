@@ -65,6 +65,40 @@
                 title="Disabled for now">Start fly-cam viewer</button>
       </div>
     </div>
+
+    <div class="devmode-group" id="wifi-group">
+      <button type="button" class="sense-card devmode-button" id="wifi-toggle"
+              title="Store WiFi credentials for the BiBoard or satellite without reflashing">WIFI</button>
+      <button type="button" id="wifi-settings-toggle" class="sense-card devmode-chevron"
+              aria-expanded="false" aria-controls="wifi-settings" title="WiFi settings">
+        <span class="devmode-chevron-glyph">&#9662;</span>
+      </button>
+      <div class="devmode-settings hidden wifi-settings" id="wifi-settings">
+        <label class="wifi-field">
+          <span>Device</span>
+          <select id="wifi-device">
+            <option value="biboard">BiBoard</option>
+            <option value="satellite">Satellite</option>
+          </select>
+        </label>
+        <label class="wifi-field">
+          <span>Slot</span>
+          <select id="wifi-slot">
+            <option value="1">1 (primary)</option>
+            <option value="2" selected>2 (secondary)</option>
+          </select>
+        </label>
+        <label class="wifi-field">
+          <span>SSID</span>
+          <input type="text" id="wifi-ssid" autocomplete="off" spellcheck="false">
+        </label>
+        <label class="wifi-field">
+          <span>Password</span>
+          <input type="password" id="wifi-password" autocomplete="off">
+        </label>
+        <button type="button" class="sense-card devmode-setting" id="wifi-store">Store</button>
+      </div>
+    </div>
   </nav>
 
   <main class="main-content">
@@ -233,6 +267,7 @@
   <script src="common.js"></script>
   <script src="cards.js"></script>
   <script src="specs.js"></script>
+  <script src="posture3d.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
