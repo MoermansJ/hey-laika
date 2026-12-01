@@ -66,6 +66,7 @@ static const int      LED_CLOCK_US     = 10;       // P9813 half-clock (library 
 static WiFiUDP   udp;
 static uint32_t  seq = 0;
 static uint32_t  packetsSent = 0;
+static uint32_t  micStalls = 0;      // pumpAudio() gave up waiting for mic data
 static bool      cameraOk = false;
 static bool      micOk = false;
 static bool      micMuted = false;   // runtime mute: I2S/PDM keep running, only the read+send are skipped
@@ -253,10 +254,16 @@ static void pumpAudio() {
   int16_t *samples = (int16_t *)(packet + 4);
   size_t need = SAMPLES_PER_PKT * 2;
   size_t got = 0;
+  uint32_t waitStart = millis();
   while (got < need) {
     size_t n = 0;
     i2s_read(I2S_NUM_0, ((uint8_t *)samples) + got, need - got, &n, pdMS_TO_TICKS(100));
-    if (n == 0) { delay(1); continue; }
+    if (n == 0) {
+      // A mic that returns nothing must not freeze the whole loop (status line, WiFi retry): give up, count it, go on.
+      if (millis() - waitStart > 300) { micStalls++; return; }
+      delay(1);
+      continue;
+    }
     got += n;
   }
   for (int i = 0; i < SAMPLES_PER_PKT; i++) {
@@ -499,8 +506,8 @@ void loop() {
   pumpAudio();
   if (millis() - lastStatusAt > STATUS_PERIOD_MS) {
     lastStatusAt = millis();
-    Serial.printf("audio pkts %lu  rssi %d  heap %u  led %s\n",
-                  (unsigned long)packetsSent, WiFi.RSSI(), ESP.getFreeHeap(),
+    Serial.printf("audio pkts %lu  mic stalls %lu  rssi %d  heap %u  led %s\n",
+                  (unsigned long)packetsSent, (unsigned long)micStalls, WiFi.RSSI(), ESP.getFreeHeap(),
                   LED_EFFECT_NAMES[led.effect]);
   }
 }
