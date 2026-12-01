@@ -29,6 +29,7 @@
   </style>
   <script src="common.js"></script>
   <script src="nav.js" defer></script>
+  <script src="camflip.js"></script>
 </head>
 <body>
   <div class="topbar">
@@ -45,6 +46,7 @@
         <svg id="boxes" viewBox="0 0 100 75" preserveAspectRatio="none"></svg>
         <div id="cam-empty" class="empty">Waiting for the first frame from the satellite…</div>
       </div>
+      <div class="camflip"></div>
       <div class="row tight">
         <button id="eyes-toggle">Pause</button>
         <button id="eyes-fresh" title="Fetch a frame from the satellite right now">Refresh frame</button>

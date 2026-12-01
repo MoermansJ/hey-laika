@@ -8,7 +8,8 @@
   <link rel="stylesheet" href="console.css">
   <style>
     /* Two ways to make Laika walk, side by side: the firmware's default walk and a trained policy. Adapter toggles below. */
-    .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0.9rem; margin-bottom: 0.9rem; }
+    .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0.9rem; }
+    #walk-card { margin-bottom: 0.9rem; }
     .walkcard { display: flex; flex-direction: column; gap: 0.7rem; }
     .play { font-size: 2.2rem; padding: 2rem 1rem; width: 100%; letter-spacing: 0.04em; font-family: var(--font-display); }
     .play .chip { font-family: 'Share Tech Mono', monospace; font-size: 0.8rem; vertical-align: middle; margin-left: 0.6rem; }
@@ -25,6 +26,7 @@
     .toast.err { border-color: var(--critical); color: var(--critical); }
   </style>
   <script src="common.js"></script>
+  <script src="camflip.js"></script>
 </head>
 <body>
   <div class="walkbar">
@@ -33,19 +35,22 @@
     <span id="batt-chip" class="chip">battery …</span>
   </div>
 
+  <section class="card" id="walk-card">
+  <h2>Walk</h2>
   <div class="two">
-    <section class="card walkcard" id="petoi-card">
+    <div class="walkcard" id="petoi-card">
       <button id="btn-petoi" class="primary play" title="The firmware's own walk, played once from start to finish">▶ Default</button>
-    </section>
+    </div>
 
-    <section class="card walkcard" id="policy-card">
+    <div class="walkcard" id="policy-card">
       <button id="btn-policy" class="primary play" disabled>▶ Policy <span id="pol-chip" class="chip">…</span></button>
       <div class="row">
         <select id="pol-select" title="Which trained policy to play" disabled></select>
         <label class="small">seconds <input id="pol-secs" type="number" min="2" max="60" value="10"></label>
       </div>
-    </section>
+    </div>
   </div>
+  </section>
 
   <section class="card" id="senses-row">
     <h2>Controls</h2>
@@ -53,7 +58,6 @@
       <button type="button" class="sense-card" data-domain="/eyes">Camera</button>
       <button type="button" class="sense-card" data-domain="/ears">Microphone</button>
       <button type="button" class="sense-card" data-domain="/senses/range">Distance sensor</button>
-      <button type="button" class="sense-card" data-domain="/senses">WiFi sniffer</button>
       <button type="button" class="sense-card" data-domain="/mouth">Speaker</button>
       <button type="button" class="sense-card" data-domain="/mood/led">LED</button>
     </div>
@@ -63,6 +67,7 @@
     <h2>Camera</h2>
     <img id="camera-img" alt="Live camera feed" style="display:none">
     <div id="camera-note" class="empty"></div>
+    <div class="camflip"></div>
   </section>
 
   <script>
@@ -206,6 +211,7 @@
     async function refreshSenses() {
       await Promise.all(SENSES.map(async (cfg) => {
         const btn = document.querySelector(`#sense-options .sense-card[data-domain="${cfg.domain}"]`);
+        if (!btn) return;
         try { btn.classList.toggle("active", senseOn(cfg, await api(cfg.statusPath))); } catch { /* offline: keep last state */ }
       }));
     }

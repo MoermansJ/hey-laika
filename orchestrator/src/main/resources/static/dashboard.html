@@ -125,6 +125,7 @@
     .row button { font-size: 0.74rem; padding: 0.2rem 0.5rem; border-radius: 0; }
     button, input[type=text] { border-radius: 0; }
   </style>
+  <script src="camflip.js"></script>
 </head>
 <body>
   <div class="topbar">
@@ -348,7 +349,7 @@
         `<img id="cam-img" alt="" hidden><svg id="cam-boxes" viewBox="0 0 100 75" preserveAspectRatio="none"></svg>` +
         `<span class="corner" id="cam-corner">no feed</span>` +
         `<button class="play" id="cam-play" title="Resume the eyes" aria-label="Resume the camera"><i></i></button>` +
-        `<button class="ctl" id="cam-pause" title="Pause the eyes" aria-label="Pause the camera"><i></i><i></i></button></div>`;
+        `<button class="ctl" id="cam-pause" title="Pause the eyes" aria-label="Pause the camera"><i></i><i></i></button></div><div class="camflip"></div>`;
       const setEyes = async (enabled) => {
         try {
           await api("/eyes/config", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ enabled }) });

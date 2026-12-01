@@ -6,6 +6,7 @@
   <title>Bittle Fleet Console</title>
   <link rel="stylesheet" href="style.css">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2240%22 fill=%22%233498db%22/></svg>">
+  <script src="camflip.js"></script>
 </head>
 <body>
   <!-- Legacy sidebar: kept in the DOM (hidden) so app.js's existing queries
@@ -125,6 +126,7 @@
             <img id="camera-feed-img" alt="Camera feed" class="hidden">
             <div class="empty" id="camera-feed-empty">loading…</div>
           </div>
+          <div class="camflip"></div>
         </div>
 
         <div id="sweep-card">
@@ -198,7 +200,6 @@
             <button type="button" class="sense-card" data-domain="/eyes">Camera</button>
             <button type="button" class="sense-card" data-domain="/ears">Microphone</button>
             <button type="button" class="sense-card" data-domain="/senses/range">Distance sensor</button>
-            <button type="button" class="sense-card" data-domain="/senses">WiFi sniffer</button>
           </div>
           <div class="sense-subhead">Out</div>
           <div class="sense-grid">
