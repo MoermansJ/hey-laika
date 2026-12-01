@@ -48,13 +48,25 @@ def idle(svc, arbiter):
     return not svc.active and status["current"] is None and not status["queued"]
 
 
-def test_walk_stands_sends_the_default_walk_once_and_leaves_her_standing():
+def test_walk_stands_then_sends_the_default_walk_once_and_nothing_after():
     ctrl, arbiter, svc = build()
     assert svc.start()["active"] is True
     assert wait_for(lambda: idle(svc, arbiter))
-    assert ctrl.log == ["kbalance", "kwkF", "kbalance"]      # stand, the default walk exactly once, the stand after
+    # stand, then the default walk exactly once and NOTHING after it: kwkF returns early on the real dog while the
+    # gait carries on, so a stand-up sent behind it cut the walk off at its first frame (2026-12-01)
+    assert ctrl.log == ["kbalance", "kwkF"]
+    assert ctrl.quiet_until > 0      # the navigator's ranger polling is held off while the gait plays
     assert svc.last_stop["reason"] == "finished"
     assert svc.status()["phase"] == "idle"
+
+
+def test_an_interrupted_or_failed_walk_is_still_stood_up():
+    ctrl, arbiter, svc = build()
+    svc.phase = "walking"
+    svc._ended("interrupted", "a higher-priority behavior took over")
+    assert wait_for(lambda: idle(svc, arbiter))
+    assert ctrl.log == ["kbalance"]
+    assert svc.last_stop["reason"].startswith("interrupted")
 
 
 def test_another_walk_owning_her_refuses_the_start():

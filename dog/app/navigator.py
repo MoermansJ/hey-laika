@@ -200,6 +200,8 @@ class NavigationService:
             self._clock() - last < float(self.config["movingWindowS"])
 
     def _tick(self) -> None:
+        if getattr(self.controller, "quiet_until", 0.0) > time.time():
+            return      # the firmware walk is gaiting: a ranger read now would cut it off after its first frame
         if not (self._moving() or self.active or self.config["alwaysSample"]):
             return
         self.stats["ticks"] += 1
@@ -253,10 +255,9 @@ class NavigationService:
                 "sensor_anomaly",
                 f"range jumped {previous['rangeCm']} -> {reading['rangeCm']} cm while still",
                 {"previous": previous["rangeCm"], "now": reading["rangeCm"]}))
-        elif self._miss_streak == int(self.config["missStreak"]) and self._moving():
-            self._handle(RecoverableError(
-                "sensor_anomaly", f"{self._miss_streak} echoes missed in a row while moving",
-                {"missStreak": self._miss_streak}))
+        # No "echoes missed in a row while moving" rule (removed 2026-12-01): -1 is "no echo", which is what the ranger
+        # reports on an open floor (nothing within its ~2 m window). Walking there raised a navigation error, blocked
+        # navigation and held the red error blink although nothing was wrong.
 
     def _forward_motion_recent(self) -> bool:
         cmd, at = self._last_motion_cmd, self._last_motion_at

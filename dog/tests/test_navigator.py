@@ -304,7 +304,7 @@ def test_missed_echoes_during_a_jump_are_not_a_sensor_anomaly():
     assert h.nav._miss_streak == 0
 
 
-def test_missed_echoes_while_actually_walking_still_trip_the_anomaly():
+def test_missed_echoes_while_walking_are_not_an_error():       # open floor: -1 = no echo, nothing in range
     h = build()
     h.ctrl.read_range_cm = lambda pin: None
     h.ctrl.last_command = "kwkF"
@@ -313,7 +313,7 @@ def test_missed_echoes_while_actually_walking_still_trip_the_anomaly():
     for _ in range(int(h.nav.config["missStreak"])):
         h.nav.sample()
 
-    assert h.errors.counts["sensor_anomaly"] == 1
+    assert h.errors.counts.get("sensor_anomaly", 0) == 0
 
 
 def test_away_mode_refuses_navigation():
