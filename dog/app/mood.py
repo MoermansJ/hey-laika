@@ -2,7 +2,7 @@
 doing (NAVIGATION_MAPPING_BRIEF §Vision satellite: "mood / leash zone").
 
 Two layers, both mirrored to the LED through satellite.set_led:
-  base   the standing mood (idle, a leash zone, low battery, or whatever the
+  base   the standing mood (idle, a leash zone, or whatever the
          GUI pinned); survives until replaced
   flash  a short-lived mood layered on top (wake word heard, person seen,
          the dog spoke); reverts to the base when its timer runs out
@@ -36,7 +36,6 @@ MOODS = {
     "alert":       (255, 160, 0,   "solid", 1500, 255),
     "warn":        (255, 90,  0,   "blink", 700,  255),   # leash stretching
     "lost":        (255, 0,   0,   "blink", 350,  255),   # leash at its end
-    "low_battery": (255, 0,   0,   "pulse", 2500, 255),
     "error":       (255, 0,   0,   "blink", 500,  255),   # navigation error state, 2 Hz
     "rainbow":     (0,   0,   0,   "rainbow", 600, 255),  # host-stepped, periodMs per colour
 }
@@ -56,6 +55,8 @@ RAINBOW = ((255, 0, 0), (255, 110, 0), (255, 220, 0), (0, 200, 0),
 # ~1.5s for as long as someone stood in the camera's view — the toast is
 # meant to replace that reaction, not race it. vision.clear stays mapped so
 # it can still clear a stale flash once nobody's in view.
+# No "battery.low" here on purpose (2026-12-01): it painted the LED red and nothing ever cleared it, even at 58%
+# after a WiFi drop read the battery as 0. The 5% safety binding (rest_now) is separate and stays.
 EVENT_MOODS = {
     "robot.online":     ("happy", 4.0),
     "voice.phrase":     ("wake", 2.5),
@@ -66,7 +67,6 @@ EVENT_MOODS = {
     "leash.warn":       ("warn", None),
     "leash.far":        ("lost", None),
     "leash.lost":       ("lost", None),
-    "battery.low":      ("low_battery", None),
     "idle.timeout":     ("idle", None),
     "nav.blocked":      ("alert", 1.5),
     "nav.arrived":      ("happy", 2.0),
@@ -79,8 +79,7 @@ INTENT_MOODS = {"greet": "wake_greet"}
 # badge on screen and the LED on the head always agree (single source).
 BADGES = {"wake": "wake", "wakeGreet": "wake_greet", "listening": "listening",
           "thinking": "thinking", "speaking": "speaking", "person": "person",
-          "online": "happy", "alert": "alert", "warn": "warn", "lost": "lost",
-          "lowBattery": "low_battery"}
+          "online": "happy", "alert": "alert", "warn": "warn", "lost": "lost"}
 
 
 class MoodService:

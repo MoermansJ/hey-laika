@@ -1,10 +1,9 @@
 """Battery saver: four tiers that trade liveliness for runtime.
 
   active    everything on
-  eco       battery <= 30 % or quiet 5 min: camera to 1 fps, LED dimmed to
-            40 %, WiFi sniffer off
+  eco       battery <= 30 % or quiet 5 min: camera to 1 fps, WiFi sniffer off
   doze      battery <= 15 % or quiet 15 min: lie down and switch the servos
-            off (the `power_nap` behavior), camera paused, LED at 10 %
+            off (the `power_nap` behavior), camera paused
   critical  battery <= 8 %: doze at safety priority, motion requests refused
             with a spoken reason, "please charge me" said once
 
@@ -40,7 +39,7 @@ SETTINGS_KEY = "power.saver"
 DEFAULT_CONFIG = {
     "ecoPct": 30.0, "dozePct": 15.0, "criticalPct": 8.0, "hysteresisPct": 5.0,
     "ecoIdleS": 300.0, "dozeIdleS": 900.0,
-    "ecoFps": 1.0, "ecoLedDim": 0.4, "dozeLedDim": 0.1,
+    "ecoFps": 1.0,
     "sensorsWhenStationary": 0.0, "stationaryAfterS": 20.0,
 }
 WAKE_EVENTS = ("voice.wake", "voice.phrase", "voice.intent", "conversation.listen",
@@ -210,23 +209,19 @@ class PowerSaver:
         try:
             if tier == "active":
                 self._eyes(fps=self._base_fps, running=self.moving)
-                self._dim(1.0)
                 self._sniffer(self.moving)
                 self._ranger(self.moving)
                 self._said_critical = False
             elif tier == "eco":
                 self._eyes(fps=c["ecoFps"], running=self.moving)
-                self._dim(c["ecoLedDim"])
                 self._sniffer(False)
                 self._ranger(self.moving)
             elif tier == "doze":
                 self._eyes(running=False)
-                self._dim(c["dozeLedDim"])
                 self._sniffer(False)
                 self.binder.trigger("power.doze", {"reasons": reasons})
             elif tier == "critical":
                 self._eyes(running=False)
-                self._dim(c["dozeLedDim"])
                 self._sniffer(False)
                 self.binder.trigger("power.critical", {"reasons": reasons})
                 if not self._said_critical:
@@ -251,10 +246,6 @@ class PowerSaver:
             self._paused_eyes = False
         if running is True:
             self.sensors_gated = False
-
-    def _dim(self, factor: float) -> None:
-        if self.mood is not None and hasattr(self.mood, "set_dim"):
-            self.mood.set_dim(factor)
 
     def _sniffer(self, on: bool) -> None:
         if self.senses is not None and hasattr(self.senses, "enabled"):
@@ -290,7 +281,7 @@ class PowerSaver:
     def configure(self, updates: dict) -> dict:
         bounds = {"ecoPct": (0, 100), "dozePct": (0, 100), "criticalPct": (0, 100),
                   "hysteresisPct": (0, 30), "ecoIdleS": (30, 86400), "dozeIdleS": (60, 86400),
-                  "ecoFps": (0.2, 10), "ecoLedDim": (0, 1), "dozeLedDim": (0, 1),
+                  "ecoFps": (0.2, 10),
                   "sensorsWhenStationary": (0, 1), "stationaryAfterS": (3, 3600)}
         new = dict(self.config)
         for key, value in (updates or {}).items():

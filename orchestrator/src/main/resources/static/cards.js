@@ -52,7 +52,7 @@ function hlMoodCard(host, base, { title = "Mood light", intervalMs = 2000 } = {}
       `<label class="small">brightness <input type="range" class="mc-brightness" min="5" max="255" value="255"></label>` +
       `<button class="mc-apply primary">Apply</button><button class="mc-off">Off</button></div>` +
       `<div class="hint">Named moods are what events set on their own (wake phrase, someone in view,` +
-      ` leash zones, low battery); pinning one here holds it for a minute over events.` +
+      ` leash zones); pinning one here holds it for a minute over events.` +
       ` The colour picker pins a custom colour.</div>`;
   const q = (sel) => host.querySelector(sel);
   const controls = [".mc-color", ".mc-effect", ".mc-brightness", ".mc-apply", ".mc-off"];
@@ -724,14 +724,14 @@ function hlConversationCard(host, base, { title = "Conversation", full = false, 
 function hlPowerCard(host, base, { title = "Battery saver", intervalMs = 5000 } = {}) {
   const TIER_HELP = {
     active: "everything on",
-    eco: "camera 1 fps, LED dimmed, WiFi sniffer off",
-    doze: "lying down, servos off, camera paused, LED at 10 %",
+    eco: "camera 1 fps, WiFi sniffer off",
+    doze: "lying down, servos off, camera paused",
     critical: "servos off at safety priority, motion refused until charged",
   };
   const FIELDS = [
     ["ecoPct", "eco below %"], ["dozePct", "doze below %"], ["criticalPct", "critical below %"],
     ["hysteresisPct", "hysteresis %"], ["ecoIdleS", "eco after quiet s"], ["dozeIdleS", "doze after quiet s"],
-    ["ecoFps", "eco camera fps"], ["ecoLedDim", "eco LED (0-1)"], ["dozeLedDim", "doze LED (0-1)"],
+    ["ecoFps", "eco camera fps"],
     ["stationaryAfterS", "stationary after s"], ["sensorsWhenStationary", "sensors while still (0/1)"],
   ];
   host.innerHTML =
@@ -757,7 +757,7 @@ function hlPowerCard(host, base, { title = "Battery saver", intervalMs = 5000 } 
   let fieldsLoaded = false, dirty = false;
   host.querySelectorAll(".pw-fields input").forEach((el) => el.addEventListener("input", () => { dirty = true; }));
 
-  const TIER_BADGE = { active: "online", eco: "warn", doze: "person", critical: "lowBattery" };
+  const TIER_BADGE = { active: "online", eco: "warn", doze: "person", critical: "warn" };
 
   async function post(path, body) {
     try { await hlJsonPost(base, path, body); } catch (err) { hlToast(err.message, true); }

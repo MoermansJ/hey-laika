@@ -74,7 +74,7 @@ def test_starts_active_and_goes_eco_after_a_quiet_spell():
     f["clock"].advance(301)
     s = saver.evaluate()
     assert s["tier"] == "eco" and s["reasons"] == ["quiet 5 min"]
-    assert f["eyes"].fps == 1.0 and f["mood"].dim == 0.4 and f["senses"].enabled is False
+    assert f["eyes"].fps == 1.0 and f["senses"].enabled is False
 
 
 def test_doze_lies_down_switches_servos_off_and_pauses_the_camera():
@@ -84,7 +84,7 @@ def test_doze_lies_down_switches_servos_off_and_pauses_the_camera():
     s = saver.evaluate()
     assert s["tier"] == "doze"
     assert f["binder"].events == ["power.doze"]
-    assert f["eyes"].enabled is False and f["mood"].dim == 0.1
+    assert f["eyes"].enabled is False
 
 
 def test_activity_wakes_from_a_quiet_tier_and_restores_everything():
@@ -96,7 +96,7 @@ def test_activity_wakes_from_a_quiet_tier_and_restores_everything():
     s = saver.status()
     assert s["tier"] == "active" and s["wakes"] == 1 and s["lastWake"] == "voice.wake"
     assert f["eyes"].enabled is True and f["eyes"].fps == 4.0
-    assert f["mood"].dim == 1.0 and f["senses"].enabled is True
+    assert f["senses"].enabled is True
 
 
 def test_battery_tiers_hold_until_charged_past_hysteresis():

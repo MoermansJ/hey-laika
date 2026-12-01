@@ -191,3 +191,13 @@ def test_vision_person_no_longer_reacts_on_the_led():
     mood.on_event("vision.person")
     assert mood.status()["mood"] == "idle"
     assert sat.calls[-1][:4] == MOODS["idle"][:4]
+
+
+def test_battery_low_never_paints_the_led():
+    from app.mood import EVENT_MOODS
+    assert "battery.low" not in EVENT_MOODS      # it stuck the LED red; the 5% rest safety binding is separate
+
+
+def test_no_battery_colour_or_badge_exists_at_all():
+    from app.mood import MOODS, BADGES
+    assert "low_battery" not in MOODS and "lowBattery" not in BADGES
