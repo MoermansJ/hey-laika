@@ -34,6 +34,20 @@ from sqlalchemy import Boolean, Float, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.config import Config
+
+
+def _default_gateway() -> str | None:
+    """The container's default gateway (Linux /proc/net/route), or None if it cannot be read."""
+    try:
+        with open("/proc/net/route", encoding="ascii") as f:
+            for line in list(f)[1:]:
+                cols = line.split()
+                if len(cols) > 2 and cols[1] == "00000000":
+                    raw = bytes.fromhex(cols[2])[::-1]
+                    return ".".join(str(b) for b in raw)
+    except (OSError, ValueError):
+        pass
+    return None
 from app.models import Base, SessionLocal, Setting, engine, iso_utc, utcnow
 from app.satellite import SatelliteError
 
@@ -519,6 +533,11 @@ class EarsService:
         this self-heals faster than anyone would update SATELLITE_HOST by
         hand. No authentication on this LAN, so no authentication here
         either -- same trust level as the rest of the UDP audio path."""
+        if self.satellite is not None and host and host == _default_gateway():
+            # Docker Desktop NATs every UDP datagram, so the satellite appears to send from the container's
+            # gateway (e.g. 172.28.0.1), never from its own address. Taking that as "the satellite moved" pointed
+            # the LED and camera at the gateway and broke both (2026-12-01).
+            return
         if self.satellite is not None and host and host != self.satellite.host:
             logger.info("Ears: satellite address %s -> %s",
                         self.satellite.host or "(unset)", host)

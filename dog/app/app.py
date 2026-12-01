@@ -139,6 +139,8 @@ if Config.EARS_ENABLED:
 # Mouth: host TTS -> 8 kHz PCM -> firmware PWM on the Grove Speaker Plus.
 mouth = MouthService(bittle, Config.SPEAKER_PIN, feed=action_feed)
 mouth.init()
+# Everything she plays mutes the microphone for its whole length plus a tail, from the first moment.
+mouth.on_play = lambda seconds: ears.mute(seconds + 0.8)
 # Ultrasonic ranger on the UART socket: throttled one-shot reads.
 ranger = RangerService(bittle, Config.ULTRASONIC_PIN)
 # Satellite (camera + mood light) over HTTP; eyes and mood are inert

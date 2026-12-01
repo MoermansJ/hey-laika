@@ -133,6 +133,27 @@ def test_note_sender_tracks_the_satellites_current_address():
     assert satellite.host == "172.20.10.5"
 
 
+def test_note_sender_ignores_the_docker_gateway(monkeypatch):
+    # Behind Docker Desktop every datagram appears to come from the gateway, which is the NAT and not the satellite.
+    monkeypatch.setattr("app.ears._default_gateway", lambda: "172.28.0.1")
+    satellite = FakeSatellite(host="172.20.10.4")
+    ears = EarsService(CapturingBinder(), transcriber=FakeTranscriber("x"), satellite=satellite)
+    ears._note_sender("172.28.0.1")
+    assert satellite.host == "172.20.10.4"
+    ears._note_sender("172.20.10.9")     # a real address change is still followed
+    assert satellite.host == "172.20.10.9"
+
+
+def test_default_gateway_is_parsed_from_proc_net_route(tmp_path, monkeypatch):
+    route = tmp_path / "route"
+    route.write_text("Iface\tDestination\tGateway\tFlags\n"
+                     "eth0\t00000000\t0100 1CAC\t0003\n".replace(" ", ""), encoding="ascii")
+    import builtins, app.ears as ears_mod
+    real_open = builtins.open
+    monkeypatch.setattr(builtins, "open", lambda f, *a, **k: real_open(route if f == "/proc/net/route" else f, *a, **k))
+    assert ears_mod._default_gateway() == "172.28.0.1"
+
+
 def test_note_sender_is_a_noop_without_a_satellite_client():
     ears = EarsService(CapturingBinder(), transcriber=FakeTranscriber("x"))
     ears._note_sender("192.168.0.189")   # must not raise

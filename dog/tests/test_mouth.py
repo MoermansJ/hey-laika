@@ -313,3 +313,23 @@ def test_real_kokoro_produces_audible_speech():
     wav = kokoro_tts("Hello, I am Laika, and this is a real test of my voice.",
                      {"voice": "af_heart", "speed": 150})
     assert len(to_pcm8(wav)) > RATE // 2    # at least half a second of real audio
+
+
+def test_every_clip_mutes_the_mic_before_any_audio_is_sent():
+    # She must not hear herself: the mute starts when the clip's length is known, not after it has been streamed.
+    ctrl = ScriptedController()
+    mouth = MouthService(ctrl, pin=10, tts=lambda text: make_wav(seconds=0.5), sleep=lambda s: None)
+    events = []
+    mouth.on_play = lambda seconds: events.append(("mute", round(seconds, 2)))
+    real_push = mouth._push
+    mouth._push = lambda chunk: (events.append(("push",)), real_push(chunk))[1]
+    mouth.say("hello there")
+    assert events[0] == ("mute", 0.5)
+    assert ("push",) in events
+
+
+def test_a_failing_mute_hook_does_not_stop_her_speaking():
+    ctrl = ScriptedController()
+    mouth = MouthService(ctrl, pin=10, tts=lambda text: make_wav(seconds=0.5), sleep=lambda s: None)
+    mouth.on_play = lambda seconds: 1 / 0
+    assert mouth.say("still talking")["seconds"] == 0.5

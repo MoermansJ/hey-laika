@@ -125,7 +125,7 @@ SEED_BEHAVIORS = [
     },
     {
         "name": "rest_now",
-        "description": "Safety: battery critically low — lie down",
+        "description": "Stop what you are doing and lie down (safety rest)",
         "steps": [{"command": "kup", "settleS": 1.5},
                   {"command": "krest", "settleS": 3.0}],
         "interruptible": False, "cooldownS": 120,

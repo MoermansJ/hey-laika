@@ -112,6 +112,11 @@ class MouthService:
         self.voice = dict(DEFAULT_VOICE)
         self._voices_cache: list[dict] | None = None
         self.user_enabled = True   # GUI mute, independent of whether a pin is configured
+        # on_play(seconds): called the moment a clip's real length is known, before any audio is sent. The app wires
+        # this to ears.mute() so her own voice never reaches the microphone: muting only after the clip had been
+        # streamed (the pacing makes that nearly its whole length) let her hear "I'm Laika" as "Hey Laika" and answer
+        # herself in an endless loop (2026-12-01).
+        self.on_play = None
         self.last = {"text": None, "at": None, "seconds": None, "chunks": 0,
                      "error": None}
 
@@ -233,6 +238,11 @@ class MouthService:
         entry = self.feed.speech(label, kind) if self.feed is not None else None
         try:
             pcm = to_pcm8(wav_bytes)
+            if self.on_play is not None:
+                try:
+                    self.on_play(len(pcm) / RATE)
+                except Exception:
+                    pass                      # a failed mute hook must never stop her speaking
             if on_start is not None:
                 on_start(len(pcm) / RATE)
             self._attach()
